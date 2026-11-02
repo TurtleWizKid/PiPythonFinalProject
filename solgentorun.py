@@ -549,5 +549,6 @@ if __name__ == "__main__":
     file_path.unlink(missing_ok=True)
 
     cores = int(input("How many threads do you want to run on? Recommended: the number your CPU has "))
+    depth = int(input("Enter depth. '5' takes ~50 seconds to run, and '9' is the final goal. "))
     gen = ArrangementGenerator()
-    gen.bfsgeneratenumbers(3, cores)
+    gen.bfsgeneratenumbers(depth, cores)
