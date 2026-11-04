@@ -85,7 +85,7 @@ print(face)
     def makesolve(self, direction):
         keys = list(self.axes.keys())
         ind = keys.index(direction)
-        ind = (ind + 0) % 6
+        #ind = (ind + 3) % 6
         key = keys[ind]
         coords = self.axes[key]
 
@@ -431,7 +431,12 @@ class ArrangementGenerator:
 
     def bfsgeneratenumbers(self, depth, workers):
         arrangementways = (7*6*5*4*3*2)*3**6
-        targetways = arrangementways/(9^(11-depth))
+
+        targetways = arrangementways/(9**(2)) 
+        #Very rough estimation, that because there are 9x the moves
+        #at each stage, there will be 9x the arrangements to generate.
+        #Therefore, if we only go to 9 moves out of 11, there should be
+        #around 81x less arrangements.
 
         cube = RubiksCube()
         cube.solve()
@@ -528,10 +533,11 @@ class ArrangementGenerator:
                         ind = ".2'".index(op[1])
                         self.donumberencoding(ind, 3)
 
-                    data = self.encoded.to_bytes(3, byteorder="big")
+                    data = self.encoded.to_bytes(4, byteorder="big")
                 else:
                     data = 0
-                    data = data.to_bytes(3, byteorder="big")
+                    data = data.to_bytes(4, byteorder="big")
+
                 file.write(data)
 
         print(f"{len(solvedict)} arrangements saved.")
@@ -548,7 +554,8 @@ if __name__ == "__main__":
     file_path = Path("./rubikscubesolutions.bin")
     file_path.unlink(missing_ok=True)
 
-    cores = int(input("How many threads do you want to run on? Recommended: the number your CPU has "))
-    depth = int(input("Enter depth. '5' takes ~50 seconds to run, and '9' is the final goal. "))
+    #cores = int(input("How many threads do you want to run on? Recommended: the number your CPU has "))
+    #depth = int(input("Enter depth. '5' takes ~50 seconds to run, and '9' is the final goal. "))
     gen = ArrangementGenerator()
-    gen.bfsgeneratenumbers(depth, cores)
+    #gen.bfsgeneratenumbers(depth, cores)
+    gen.bfsgeneratenumbers(5, 16)
