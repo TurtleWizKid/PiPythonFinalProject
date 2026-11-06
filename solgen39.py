@@ -470,7 +470,7 @@ class ArrangementGenerator:
             faces = cube.faces.tolist()
 
             storefacelist = set(storefacelist)
-            doneperms = set()
+            doneset = set()
             while ct < len(perms):
                 cube = perms[ct]
 
