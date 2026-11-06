@@ -418,10 +418,10 @@ class ArrangementGenerator:
 
         if timediff % 1 < 0.01:
             current = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            print(state, progressnum, seq, round(timediff, 5), extra, current)
             gc.collect()
         else:
-            current = ""
-        print(state, progressnum, seq, round(timediff, 5), extra, current)
+            print(state, progressnum, seq, round(timediff, 5), extra)
 
     def donumberencoding(self, number, range):
         self.encoded *= range
