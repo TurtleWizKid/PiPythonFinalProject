@@ -450,6 +450,7 @@ class ArrangementGenerator:
                     for face in ["R.", "R2", "R'", "U.", "U2", "U'", "F.", "F2", "F'"]:
                         futur = e.submit(self.processfacearrangement, (face, cube, starttime, progress))
                         futures.append(futur)
+                        self.showmetrics("M", face, starttime, len(solvedict), progress=progress)
 
                 print("Stage 1")
                 perms = [futur.result() for futur in as_completed(futures)]
