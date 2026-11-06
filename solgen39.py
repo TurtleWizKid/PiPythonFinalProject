@@ -523,10 +523,10 @@ class ArrangementGenerator:
                         ind = ".2'".index(op[1])
                         self.donumberencoding(ind, 3)
 
-                    data = self.encoded.to_bytes(4, byteorder="big")
+                    data = self.encoded.to_bytes(4, byteorder="little")
                 else:
                     data = 0
-                    data = data.to_bytes(4, byteorder="big")
+                    data = data.to_bytes(4, byteorder="little")
 
                 file.write(data)
 
@@ -544,8 +544,7 @@ if __name__ == "__main__":
     file_path = Path("./rubikscubesolutions.bin")
     file_path.unlink(missing_ok=True)
 
-    #cores = int(input("How many threads do you want to run on? Recommended: the number your CPU has "))
-    #depth = int(input("Enter depth. '5' takes ~50 seconds to run, and '9' is the final goal. "))
+    cores = int(input("How many threads do you want to run on? Recommended: the number your CPU has "))
+    depth = int(input("Enter depth. '5' takes ~50 seconds to run, and '9' is the final goal. "))
     gen = ArrangementGenerator()
-    #gen.bfsgeneratenumbers(depth, cores)
-    gen.bfsgeneratenumbers(5, 16)
+    gen.bfsgeneratenumbers(depth, cores)
