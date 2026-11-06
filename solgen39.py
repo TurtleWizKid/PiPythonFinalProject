@@ -5,6 +5,7 @@ import copy
 import os
 import concurrent.futures
 import sys
+import psutil
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
@@ -405,15 +406,20 @@ class ArrangementGenerator:
 
         return cube
 
-    def showmetrics(self, state, seq, starttime, leng=None, targetways=None, progress=None, extra=""):
+    def showmetrics(self, state, seq, starttime, ram, leng=None, targetways=None, progress=None, extra=""):
         if progress == None:
             progressnum = 100*leng/targetways
             progressnum = f"{progressnum:.2f}%"
         else:
             progressnum = progress
 
+        if timediff % 1 < 0.1:
+            ram = psutil.virtual_memory()
+        else:
+            ram = ""
+
         timediff = time.perf_counter() - starttime
-        print(state, progressnum, seq, round(timediff, 5), extra)
+        print(state, progressnum, seq, round(timediff, 5), extra, ram)
 
     def donumberencoding(self, number, range):
         self.encoded *= range
@@ -451,9 +457,11 @@ class ArrangementGenerator:
                         futur = e.submit(self.processfacearrangement, (face, cube, starttime, progress))
                         futures.append(futur)
                         self.showmetrics("M", face, starttime, len(solvedict), progress=progress)
+                        gc.collect()
 
                 print("Stage 1")
                 perms = [futur.result() for futur in as_completed(futures)]
+                gc.collect()
             print("Stage 2")
 
             #Pruning
@@ -465,11 +473,16 @@ class ArrangementGenerator:
                 cube = perms[ct]
 
                 faces = cube.faces.tolist()
-                faces = tuple(map(tuple, faces))
-                if faces in storefacelist:
+                tupfaces = tuple(map(tuple, faces))
+                
+                testperms = perms.pop(ct)
+                if tupfaces in storefacelist or faces in testperms:
                     perms.pop(ct)
                 else:
                     ct += 1
+                del testperms
+
+                gc.collect()
             print("Stage 3")
 
             with ProcessPoolExecutor(max_workers=workers) as e:
@@ -478,6 +491,7 @@ class ArrangementGenerator:
                     futur = e.submit(self.encodespecificcube, cube)
                     futures.append(futur)
                     self.showmetrics("S", cube.sequence, starttime, progress=progress)
+                    gc.collect()
 
                 print("Stage 4")
                 oldperms = []
@@ -498,6 +512,7 @@ class ArrangementGenerator:
                     del seq
                     del num
                     del faces
+                    gc.collect()
                     
             print("Stage 5")
             level += 1
