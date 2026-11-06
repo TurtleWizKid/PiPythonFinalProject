@@ -483,7 +483,7 @@ class ArrangementGenerator:
                     perms.pop(ct)
                 else:
                     ct += 1
-                doneset.add(key)
+                    doneset.add(key)
 
                 gc.collect()
             print("Stage 3")
