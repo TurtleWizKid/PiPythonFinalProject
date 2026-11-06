@@ -5,7 +5,7 @@ import copy
 import os
 import concurrent.futures
 import sys
-import tracemalloc
+import resource
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
@@ -414,7 +414,7 @@ class ArrangementGenerator:
             progressnum = progress
 
         if timediff % 1 < 0.1:
-            current, peak = tracemalloc.get_traced_memory()
+            current = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         else:
             current = ""
 
