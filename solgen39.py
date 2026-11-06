@@ -470,19 +470,18 @@ class ArrangementGenerator:
             faces = cube.faces.tolist()
 
             storefacelist = set(storefacelist)
+            doneperms = []
             while ct < len(perms):
                 cube = perms[ct]
 
                 faces = cube.faces
                 tupfaces = faces.tolist()
                 tupfaces = tuple(map(tuple, faces))
-                
-                testperms = perms.pop(ct)
-                if tupfaces in storefacelist or faces in testperms:
+                if tupfaces in storefacelist or faces in doneperms:
                     perms.pop(ct)
                 else:
                     ct += 1
-                del testperms
+                doneperms.append(faces)
 
                 gc.collect()
             print("Stage 3")
