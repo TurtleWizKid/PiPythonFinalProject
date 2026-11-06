@@ -407,7 +407,7 @@ class ArrangementGenerator:
 
         return cube
 
-    def showmetrics(self, state, seq, starttime, ram, leng=None, targetways=None, progress=None, extra=""):
+    def showmetrics(self, state, seq, starttime, leng=None, targetways=None, progress=None, extra=""):
         if progress == None:
             progressnum = 100*leng/targetways
             progressnum = f"{progressnum:.2f}%"
