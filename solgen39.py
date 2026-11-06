@@ -473,7 +473,8 @@ class ArrangementGenerator:
             while ct < len(perms):
                 cube = perms[ct]
 
-                faces = cube.faces.tolist()
+                faces = cube.faces
+                tupfaces = faces.tolist()
                 tupfaces = tuple(map(tuple, faces))
                 
                 testperms = perms.pop(ct)
