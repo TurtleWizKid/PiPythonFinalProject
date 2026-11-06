@@ -418,6 +418,7 @@ class ArrangementGenerator:
 
         if timediff % 1 < 0.1:
             current = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            gc.collect()
         else:
             current = ""
         print(state, progressnum, seq, round(timediff, 5), extra, current)
@@ -470,7 +471,7 @@ class ArrangementGenerator:
             faces = cube.faces.tolist()
 
             storefacelist = set(storefacelist)
-            doneset = set()
+            #doneset = set()
             while ct < len(perms):
                 cube = perms[ct]
 
@@ -479,13 +480,11 @@ class ArrangementGenerator:
                 tupfaces = tuple(map(tuple, faces))
 
                 key = (faces.tobytes(), faces.shape, faces.dtype)
-                if tupfaces in storefacelist or key in doneset:
+                if tupfaces in storefacelist: # or key in doneset:
                     perms.pop(ct)
                 else:
                     ct += 1
-                    doneset.add(key)
-
-                gc.collect()
+                    #doneset.add(key)
             print("Stage 3")
 
             with ProcessPoolExecutor(max_workers=workers) as e:
@@ -494,7 +493,6 @@ class ArrangementGenerator:
                     futur = e.submit(self.encodespecificcube, cube)
                     futures.append(futur)
                     self.showmetrics("S", cube.sequence, starttime, progress=progress)
-                    gc.collect()
 
                 print("Stage 4")
                 oldperms = []
@@ -515,7 +513,6 @@ class ArrangementGenerator:
                     del seq
                     del num
                     del faces
-                    gc.collect()
                     
             print("Stage 5")
             level += 1
