@@ -416,7 +416,7 @@ class ArrangementGenerator:
 
         timediff = time.perf_counter() - starttime
 
-        if timediff % 1 < 0.1:
+        if timediff % 1 < 0.01:
             current = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
             gc.collect()
         else:
@@ -519,6 +519,7 @@ class ArrangementGenerator:
 
         print(f"{len(solvedict)} arrangements generated.")
 
+        del storefacelist
     
         solvedict = dict(sorted(solvedict.items()))
         
