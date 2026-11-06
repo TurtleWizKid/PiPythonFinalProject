@@ -6,6 +6,7 @@ import os
 import concurrent.futures
 import sys
 import resource
+import gc
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
@@ -417,6 +418,7 @@ class ArrangementGenerator:
 
         if timediff % 1 < 0.1:
             current = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            gc.collect()
         else:
             current = ""
         print(state, progressnum, seq, round(timediff, 5), extra, current)
@@ -457,11 +459,9 @@ class ArrangementGenerator:
                         futur = e.submit(self.processfacearrangement, (face, cube, starttime, progress))
                         futures.append(futur)
                         self.showmetrics("M", face, starttime, len(solvedict), progress=progress)
-                        gc.collect()
 
                 print("Stage 1")
                 perms = [futur.result() for futur in as_completed(futures)]
-                gc.collect()
             print("Stage 2")
 
             #Pruning
@@ -475,14 +475,11 @@ class ArrangementGenerator:
                 faces = cube.faces.tolist()
                 tupfaces = tuple(map(tuple, faces))
                 
-                testperms = perms.pop(ct)
-                if tupfaces in storefacelist or faces in testperms:
+                if tupfaces in storefacelist:
                     perms.pop(ct)
                 else:
                     ct += 1
-                del testperms
 
-                gc.collect()
             print("Stage 3")
 
             with ProcessPoolExecutor(max_workers=workers) as e:
@@ -491,7 +488,6 @@ class ArrangementGenerator:
                     futur = e.submit(self.encodespecificcube, cube)
                     futures.append(futur)
                     self.showmetrics("S", cube.sequence, starttime, progress=progress)
-                    gc.collect()
 
                 print("Stage 4")
                 oldperms = []
@@ -512,7 +508,6 @@ class ArrangementGenerator:
                     del seq
                     del num
                     del faces
-                    gc.collect()
                     
             print("Stage 5")
             level += 1
