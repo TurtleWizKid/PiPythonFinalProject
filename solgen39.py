@@ -6,6 +6,7 @@ import os
 import concurrent.futures
 import sys
 import resource
+import gc
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
