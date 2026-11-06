@@ -163,9 +163,9 @@ print(face)
 
             if face == "R":
                 mat = self.rightmatrix
-            elif face == "D":
+            elif face == "U":
                 mat = self.upmatrix
-            elif face == "B":
+            elif face == "F":
                 mat = self.frontmatrix
 
             rep = ".2'".index(rot[1])
