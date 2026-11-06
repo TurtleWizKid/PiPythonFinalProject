@@ -477,7 +477,7 @@ class ArrangementGenerator:
                 faces = cube.faces
                 tupfaces = faces.tolist()
                 tupfaces = tuple(map(tuple, faces))
-                if tupfaces in storefacelist or faces in doneperms:
+                if tupfaces in storefacelist or np.any(faces == doneperms):
                     perms.pop(ct)
                 else:
                     ct += 1
