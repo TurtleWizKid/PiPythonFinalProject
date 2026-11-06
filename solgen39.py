@@ -6,7 +6,6 @@ import os
 import concurrent.futures
 import sys
 import resource
-import gc
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
@@ -407,7 +406,7 @@ class ArrangementGenerator:
 
         return cube
 
-    def showmetrics(self, state, seq, starttime, leng=None, targetways=None, progress=None, extra=""):
+    def showmetrics(self, state, seq, starttime, ram, leng=None, targetways=None, progress=None, extra=""):
         if progress == None:
             progressnum = 100*leng/targetways
             progressnum = f"{progressnum:.2f}%"
@@ -418,7 +417,6 @@ class ArrangementGenerator:
 
         if timediff % 1 < 0.1:
             current = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-            gc.collect()
         else:
             current = ""
         print(state, progressnum, seq, round(timediff, 5), extra, current)
@@ -471,20 +469,20 @@ class ArrangementGenerator:
             faces = cube.faces.tolist()
 
             storefacelist = set(storefacelist)
-            #doneset = set()
             while ct < len(perms):
                 cube = perms[ct]
 
-                faces = cube.faces
-                tupfaces = faces.tolist()
+                faces = cube.faces.tolist()
                 tupfaces = tuple(map(tuple, faces))
-
-                key = (faces.tobytes(), faces.shape, faces.dtype)
-                if tupfaces in storefacelist: # or key in doneset:
+                
+                testperms = perms.pop(ct)
+                if tupfaces in storefacelist or faces in testperms:
                     perms.pop(ct)
                 else:
                     ct += 1
-                    #doneset.add(key)
+                del testperms
+
+                gc.collect()
             print("Stage 3")
 
             with ProcessPoolExecutor(max_workers=workers) as e:
@@ -493,6 +491,7 @@ class ArrangementGenerator:
                     futur = e.submit(self.encodespecificcube, cube)
                     futures.append(futur)
                     self.showmetrics("S", cube.sequence, starttime, progress=progress)
+                    gc.collect()
 
                 print("Stage 4")
                 oldperms = []
@@ -513,6 +512,7 @@ class ArrangementGenerator:
                     del seq
                     del num
                     del faces
+                    gc.collect()
                     
             print("Stage 5")
             level += 1
