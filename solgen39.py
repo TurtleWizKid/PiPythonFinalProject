@@ -5,7 +5,7 @@ import copy
 import os
 import concurrent.futures
 import sys
-import psutil
+import tracemalloc
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
@@ -414,12 +414,12 @@ class ArrangementGenerator:
             progressnum = progress
 
         if timediff % 1 < 0.1:
-            ram = psutil.virtual_memory()
+            current, peak = tracemalloc.get_traced_memory()
         else:
-            ram = ""
+            current = ""
 
         timediff = time.perf_counter() - starttime
-        print(state, progressnum, seq, round(timediff, 5), extra, ram)
+        print(state, progressnum, seq, round(timediff, 5), extra, current)
 
     def donumberencoding(self, number, range):
         self.encoded *= range
