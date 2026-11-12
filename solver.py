@@ -391,7 +391,7 @@ self.cornerarray.append(face)
 
 
 
-class ArrangementGenerator:
+class SolvingMath:
     def __init__(self):
         pass
     
@@ -424,10 +424,6 @@ class ArrangementGenerator:
 
         timediff = time.perf_counter() - starttime
         print(state, progressnum, seq, round(timediff, 5), extra)
-
-    def donumberencoding(self, number, range):
-        self.encoded *= range
-        self.encoded += number
 
     def bfsgeneratenumbers(self, cube, depth, workers):
         arrangementways = (7*6*5*4*3*2)*3**6
@@ -541,42 +537,119 @@ class ArrangementGenerator:
 
         print(f"{len(solvedict)} arrangements saved.")
 
+    def oldencodesequence(self, data):
+        self.encoded = 0
+        for op in data:
+            ind = "RUF".index(op[0])
+            self.donumberencoding(ind, 3)
+            ind = ".2'".index(op[1])
+            self.donumberencoding(ind, 3)
+
+        data = self.encoded.to_bytes(4, byteorder="big")
+        return data
+
+    def donumberencoding(self, number, range):
+        self.encoded *= range
+        self.encoded += number
+    
     def donumberdecoding(self, range): #Takes one block off.
         output = self.encoded % range
         self.encoded = self.encoded // range
 
         return output
+
+    def encodesequence(self, sequence):
+        self.encoded = 0
+        for block in sequence:
+            face = block[0]
+            rot = block[1]
+
+            face = "RUF".index(face)
+            rot = ".2'".index(rot)
+
+            self.donumberencoding(face, 3)
+            self.donumberencoding(rot, 3)
+
+        return self.encoded
+
+    def decodesequence(self):
+        output = []
+        while self.encoded != 0:
+            immediate = self.donumberdecoding(3)
+            mapped = ".2'"[immediate]
+            block = mapped
+
+            immediate = self.donumberdecoding(3)
+            mapped = "RUF"[immediate]
+            block = mapped + block
+
+            output.append(block)
+
+        output.reverse()
+        return output
+
+    def getsolution(self):
+        #solvedict = self.bfsgeneratenumbers(cube, 2, 16)
+        solvedict = {}
+        
+        with open("rubikscubesolutions.bin", "rb") as file:
+            dataof0s = 0
+            dataof0s = dataof0s.to_bytes(4, byteorder="big")
+    
+            for num in solvedict.keys():
+                file.seek(num*4)
+                solutionbytes = file.read(4)
+    
+                #if solutionbytes != dataof0s:
+                if False:
+                    print(f"Raw bytes: {solutionbytes}")
+                    self.encoded = int.from_bytes(solutionbytes, byteorder="big")
+                    seq4 = solvedict[num]
+
+                    print(f"Cube arrangement: {num}")
+                    print(f"Encoded: {self.encoded}")
+    
+                    storedseq = self.decodesequence()
+
+                    print(f"First part: {seq4}")
+                    print(f"Second part: {storedseq}")
+
+                    undid = self.encodesequence(storedseq)
+                    print(f"Undone: {undid}")
+                    break
+
+        oldseq = ["R'", 'U.', 'R.', 'U.', 'F.', 'F.', 'R.', 'F.', 'F.']
+        #oldseq = ["F'"]
+        data = self.oldencodesequence(oldseq)
+
+        testcube = RubiksCube()
+        testcube.solve()
+        testcube.rotateseq(oldseq)
+        encoded = testcube.encodenumber()
+
+        print(f"Actual encoding: {encoded}")
+        print(f"Attempt from generator: {data}")
+
+        with open("testsolution.bin", "rb") as file:
+            file.seek(0)
+            output = file.read(4)
+        print(f"Test bytes: {output}")
+
+        with open("rubikscubesolutions.bin", "rb") as file:
+            file.seek(0)
+            output = file.read(4)
+
+        print(f"File's bytes: {output}")
+
 #---------------------------------------------------------------------------------
 
 if __name__ == "__main__":
     cube = RubiksCube()
     cube.solve()
-    cube.rotateseq(["F."])
+    #cube.rotateseq(["F.", "R."])
+    #F R' U F2 U F U2 R' U 
+    # , "R'", "U.", "F2", "U.", "F.", "U2", "R'", "U."
 
-
-    cube.standardlyorient()
-    gen = ArrangementGenerator()
-    solvedict = gen.bfsgeneratenumbers(cube, 4, 16)
-
-    with open("rubikscubesolutions.bin", "rb") as file:
-        data0 = 0
-        data0 = data0.to_bytes(4, byteorder="big")
-
-        for num in solvedict.keys():
-            file.seek(num*4)
-            solutionbytes = file.read(4)
-
-            if solutionbytes != data0:
-                seq = solvedict[num]
-                gen.encoded = int.from_bytes(solutionbytes, byteorder="big")
-
-                while gen.encoded != 0:
-                    out = gen.donumberdecoding(3)
-                    sol = "RUF"[out]
-                    out = gen.donumberdecoding(3)
-                    sol += ".2'"[out]
-
-                    seq.append(sol)
-                break
-
-    print(sol)
+    #cube.standardlyorient()
+    gen = SolvingMath()
+    gen.getsolution()
