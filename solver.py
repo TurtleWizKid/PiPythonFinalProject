@@ -34,12 +34,12 @@ class RubiksCube:
     ]
 
     axes = { #Coordinates are right, up, front, color.
-        "R": (2,0,0,0),
-        "U": (0,2,0,0),
-        "F": (0,0,2,0),
-        "L": (-2,0,0,0),
-        "D": (0,-2,0,0),
-        "B": (0,0,-2,0),
+        "R": (2,0,0), #I removed the 4th dimension to remedy "changeseq." If you get a matrix mismatch, it
+        "U": (0,2,0), #might be this.
+        "F": (0,0,2),
+        "L": (-2,0,0),
+        "D": (0,-2,0),
+        "B": (0,0,-2),
     }
 
     cornerbinary = [[-1, -1, -1], [-1, -1, 1], [-1, 1, -1], [-1, 1, 1], [1, -1, -1], [1, -1, 1], [1, 1, -1], [1, 1, 1]]
@@ -58,7 +58,7 @@ class RubiksCube:
             row = []
             for val in self.faces[i]:
                 try:
-                    newval = round(int(val))
+                    newval = int(round(float(val)))
                     if newval > 0:
                         newval = "+" + str(newval)
                     row.append(str(newval))
@@ -113,10 +113,9 @@ print(face)
         return mat1 @ mat2
 
     def minv(self, mat):
-        mat = np.array(mat, dtype=object)
-        return np.linalg.inv(mat)
-
-
+        mat = np.array(mat, dtype=float)
+        mat = np.linalg.inv(mat)
+        return np.round(mat, 5)
 
 
     def rotate(self, mat, face):
@@ -383,7 +382,6 @@ self.cornerarray.append(face)
             self.donumberencoding(ind, 8-i)
             newbinary.pop(ind)
 
-
             rot = self.getcornerrot(self.cornerarray)
             self.donumberencoding(rot, 3)
 
@@ -577,7 +575,7 @@ class SolvingMath:
 
         return self.encoded
 
-    def decodesequence(self):
+    def rdecodesequence(self):
         output = []
         while self.encoded != 0:
             immediate = self.donumberdecoding(3)
@@ -590,26 +588,45 @@ class SolvingMath:
 
             output.append(block)
 
-        output.reverse()
+        #output.reverse()
+        return output
+
+    def decodesequence(self):
+        output = []
+        while self.encoded != 0:
+            immediate = self.donumberdecoding(3)
+            mapped = "RUF"[immediate]
+            block = mapped
+
+            immediate = self.donumberdecoding(3)
+            mapped = ".2'"[immediate]
+            block = block + mapped
+
+            output.append(block)
         return output
 
     def getsolution(self, cube):
-        print(cube)
-        #solvedict = self.bfsgeneratenumbers(cube, 2, 16)
-        solvedict = {}
+        #solvedict = self.bfsgeneratenumbers(cube, 0, 16)
+
+        num = cube.encodenumber()
+        solvedict = {num: []}
         
         with open("rubikscubesolutions.bin", "rb") as file:
             dataof0s = 0
-            dataof0s = dataof0s.to_bytes(4, byteorder="big")
+            dataof0s = dataof0s.to_bytes(4, byteorder="little")
     
             for num in solvedict.keys():
                 file.seek(num*4)
                 solutionbytes = file.read(4)
     
-                #if solutionbytes != dataof0s:
-                if False:
+                if solutionbytes != dataof0s:
+                    self.encoded = int.from_bytes(solutionbytes, byteorder="little")
+                    decoded = self.rdecodesequence()
+                    print(f"Answer: {decoded}")
+                    return decoded
+                    '''
                     print(f"Raw bytes: {solutionbytes}")
-                    self.encoded = int.from_bytes(solutionbytes, byteorder="big")
+                    self.encoded = int.from_bytes(solutionbytes, byteorder="little")
                     seq4 = solvedict[num]
 
                     print(f"Cube arrangement: {num}")
@@ -623,12 +640,13 @@ class SolvingMath:
                     undid = self.encodesequence(storedseq)
                     print(f"Undone: {undid}")
                     break
+                    '''
 
-        oldseq = ["R'", 'U.', 'R.', 'U.', 'F.', 'F.', 'R.', 'F.', 'F.']
-        #oldseq = ["F."]
+        '''
+        #oldseq = ["R'", 'U.', 'R.', 'U.', 'F.', 'F.', 'R.', 'F.', 'F.']
+        oldseq = ["F."]
         data = self.encodesequence(oldseq)
-        data = self.encoded.to_bytes(4, byteorder="big")
-
+        data = self.encoded.to_bytes(4, byteorder="little")
 
         testcube = RubiksCube()
         testcube.solve()
@@ -648,10 +666,12 @@ class SolvingMath:
             output = file.read(4)
 
         print(f"File's bytes: {output}")
-        self.encoded = int.from_bytes(output, byteorder="big")
+        self.encoded = int.from_bytes(output, byteorder="little")
+        print(self.encoded)
         
         decoded = self.decodesequence()
         print(f"Decoded sequence: {decoded}")
+        '''
 
 
 
@@ -661,12 +681,20 @@ class SolvingMath:
 if __name__ == "__main__":
     cube = RubiksCube()
     cube.solve()
-    #cube.rotateseq(["F.", "R."])
+    cube.rotateseq(["F."])
+    print(cube)
+    cube.rotateseq(["F'"])
+    print(cube)
+
+
     #F R' U F2 U F U2 R' U 
     # , "R'", "U.", "F2", "U.", "F.", "U2", "R'", "U."
 
     #cube.standardlyorient()
     gen = SolvingMath()
-    #gen.getsolution(cube)
+    ans = gen.getsolution(cube)
 
-    gen.bfsgeneratenumbers(cube, 4, 16)
+
+    #ans = cube.changeseq(ans, cube.orientationmatrix)
+
+    #gen.bfsgeneratenumbers(cube, 4, 16)

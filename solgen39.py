@@ -170,7 +170,7 @@ print(face)
             elif face == "F":
                 mat = self.frontmatrix
 
-            rep = ".2'".index(rot[1])
+            rep = "'2.".index(rot[1]) + 1
 
             sequence[i] = rot
             if seqcorrect: #Sequence correction, because we can't turn the back faces.
@@ -503,7 +503,7 @@ class ArrangementGenerator:
 
                     faces = tuple(map(tuple, cube.faces.tolist()))
 
-                    solvedict[num] = seq
+                    solvedict.setdefault(num, seq)
                     storefacelist.add(faces)
                     oldperms.append(cube)
 
