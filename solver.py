@@ -489,6 +489,11 @@ class SolvingMath:
                     num = cube.encodednum
                     seq = cube.sequence
 
+                    if num == 0 and level > 0:
+                        print(cube)
+                        print(seq)
+                        exit()
+
                     faces = tuple(map(tuple, cube.faces.tolist()))
 
                     solvedict[num] = seq
@@ -588,7 +593,8 @@ class SolvingMath:
         output.reverse()
         return output
 
-    def getsolution(self):
+    def getsolution(self, cube):
+        print(cube)
         #solvedict = self.bfsgeneratenumbers(cube, 2, 16)
         solvedict = {}
         
@@ -619,8 +625,10 @@ class SolvingMath:
                     break
 
         oldseq = ["R'", 'U.', 'R.', 'U.', 'F.', 'F.', 'R.', 'F.', 'F.']
-        #oldseq = ["F'"]
-        data = self.oldencodesequence(oldseq)
+        #oldseq = ["F."]
+        data = self.encodesequence(oldseq)
+        data = self.encoded.to_bytes(4, byteorder="big")
+
 
         testcube = RubiksCube()
         testcube.solve()
@@ -640,6 +648,13 @@ class SolvingMath:
             output = file.read(4)
 
         print(f"File's bytes: {output}")
+        self.encoded = int.from_bytes(output, byteorder="big")
+        
+        decoded = self.decodesequence()
+        print(f"Decoded sequence: {decoded}")
+
+
+
 
 #---------------------------------------------------------------------------------
 
@@ -652,4 +667,6 @@ if __name__ == "__main__":
 
     #cube.standardlyorient()
     gen = SolvingMath()
-    gen.getsolution()
+    #gen.getsolution(cube)
+
+    gen.bfsgeneratenumbers(cube, 4, 16)
