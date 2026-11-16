@@ -536,8 +536,10 @@ class ArrangementGenerator:
                     self.encoded = 0
                     for op in data:
                         ind = "RUF".index(op[0])
+                        ind += 1
                         self.donumberencoding(ind, 3)
                         ind = ".2'".index(op[1])
+                        ind += 1
                         self.donumberencoding(ind, 3)
 
                     data = self.encoded.to_bytes(4, byteorder="little")
