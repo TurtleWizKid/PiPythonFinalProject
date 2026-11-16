@@ -496,11 +496,6 @@ class ArrangementGenerator:
                     num = cube.encodednum
                     seq = cube.sequence
 
-                    if num == 0 and level > 3:
-                        print(cube)
-                        print(seq)
-                        exit()
-
                     faces = tuple(map(tuple, cube.faces.tolist()))
 
                     solvedict.setdefault(num, seq)

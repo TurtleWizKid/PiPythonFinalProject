@@ -557,9 +557,11 @@ class SolvingMath:
     
     def donumberdecoding(self, range): #Takes one block off.
         output = self.encoded % range
-        self.encoded = self.encoded // range
+        if output == 0:
+            output = 3
+        self.encoded = (self.encoded - output)/range
 
-        return output
+        return output-1
 
     def encodesequence(self, sequence):
         self.encoded = 0
@@ -588,7 +590,7 @@ class SolvingMath:
 
             output.append(block)
 
-        #output.reverse()
+        output.reverse()
         return output
 
     def decodesequence(self):
