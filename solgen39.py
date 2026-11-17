@@ -7,6 +7,7 @@ import concurrent.futures
 import sys
 import resource
 import gc
+from speedict import Rdict
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
@@ -442,8 +443,8 @@ class ArrangementGenerator:
         oldperms = [cube] #Stands for permutations.
 
         starttime = time.perf_counter()
-        solvedict = {}
-        storefacelist = []
+        solvedict = Rdict("./solvedict")
+        storefacelist = set([])
 
         level = 0
         progress = "0%"
@@ -463,12 +464,12 @@ class ArrangementGenerator:
                 print("Stage 1")
                 perms = [futur.result() for futur in as_completed(futures)]
             print("Stage 2")
+            oldperms = []
 
             #Pruning
             ct = 0
             faces = cube.faces.tolist()
 
-            storefacelist = set(storefacelist)
             while ct < len(perms):
                 cube = perms[ct]
 
@@ -490,7 +491,6 @@ class ArrangementGenerator:
                     self.showmetrics("S", cube.sequence, starttime, progress=progress)
 
                 print("Stage 4")
-                oldperms = []
                 for futur in as_completed(futures):
                     cube = futur.result()
                     num = cube.encodednum
@@ -498,7 +498,7 @@ class ArrangementGenerator:
 
                     faces = tuple(map(tuple, cube.faces.tolist()))
 
-                    solvedict.setdefault(num, seq)
+                    solvedict[num] = seq
                     storefacelist.add(faces)
                     oldperms.append(cube)
 
