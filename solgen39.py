@@ -502,7 +502,7 @@ class ArrangementGenerator:
 
                     with solvedict.begin(write = True) as txn:
                         bytenum = num.to_bytes(3, byteorder="little")
-                        byteseq = json.dumps(my_list).encode("utf-8")
+                        byteseq = json.dumps(seq).encode("utf-8")
                         txn.put(bytenum, byteseq)
                         del bytenum
                         del byteseq
