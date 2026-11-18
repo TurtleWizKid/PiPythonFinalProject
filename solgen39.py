@@ -7,7 +7,7 @@ import concurrent.futures
 import sys
 import resource
 import gc
-from speedict import Rdict
+import lmdb
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
@@ -443,14 +443,15 @@ class ArrangementGenerator:
         oldperms = [cube] #Stands for permutations.
 
         starttime = time.perf_counter()
-        solvedict = Rdict("./solvedict")
+        solvedict = lmdb.open("./solvedict", map_size = 10 * 1024**3) #10 GB
         storefacelist = set([])
 
         level = 0
         progress = "0%"
 
         while level < depth:
-            progress = 100*len(solvedict)/targetways
+            solveleng = solvedict.stat()["entries"]
+            progress = 100*solveleng/targetways
             progress = f"{progress:.2f}%"
             with ProcessPoolExecutor(max_workers=workers) as e:
                 perms = []
@@ -459,7 +460,7 @@ class ArrangementGenerator:
                     for face in ["R.", "R2", "R'", "U.", "U2", "U'", "F.", "F2", "F'"]:
                         futur = e.submit(self.processfacearrangement, (face, cube, starttime, progress))
                         futures.append(futur)
-                        self.showmetrics("M", face, starttime, len(solvedict), progress=progress)
+                        self.showmetrics("M", face, starttime, solveleng, progress=progress)
 
                 print("Stage 1")
                 perms = [futur.result() for futur in as_completed(futures)]
@@ -498,11 +499,19 @@ class ArrangementGenerator:
 
                     faces = tuple(map(tuple, cube.faces.tolist()))
 
-                    solvedict[num] = seq
+                    with solvedict.begin(write = True) as txn:
+                        bytenum = num.encode("utf-8")
+                        byteseq = seq.encode("utf-8")
+                        txn.put(bytenum, byteseq)
+                        del bytenum
+                        del byteseq
+                    
+                    #solvedict[num] = seq
+                    
                     storefacelist.add(faces)
                     oldperms.append(cube)
 
-                    self.showmetrics("C", seq, starttime, len(solvedict), targetways, None, num)
+                    self.showmetrics("C", seq, starttime, solvedict.stat()["entries"], targetways, None, num)
 
                     del cube
                     del seq
@@ -517,30 +526,32 @@ class ArrangementGenerator:
         timeval = seconds/(3600)
         print(f"Estimated time for all: {timeval:.4f} hours")
 
-        print(f"{len(solvedict)} arrangements generated.")
+        #print(f"{len(solvedict)} arrangements generated.")
 
         del storefacelist
     
-        solvedict = dict(sorted(solvedict.items()))
+        #solvedict = dict(sorted(solvedict.items()))
         
         ways = (7*6*5*4*3*2)*3**6
         with open("rubikscubesolutions.bin", "ab") as file:
-            for i in range(ways):
-                if i in solvedict:
-                    data = solvedict[i]
-                    self.encoded = 0
-                    for op in data:
-                        ind = "RUF".index(op[0])
-                        ind += 1
-                        self.donumberencoding(ind, 3)
-                        ind = ".2'".index(op[1])
-                        ind += 1
-                        self.donumberencoding(ind, 3)
-
-                    data = self.encoded.to_bytes(4, byteorder="little")
-                else:
-                    data = 0
-                    data = data.to_bytes(4, byteorder="little")
+            with solvedict.begin() as txn:
+                for i in range(ways):
+                    value = txn.get(i)
+                    if value is not None:
+                        data = value.decode("utf-8")
+                        self.encoded = 0
+                        for op in data:
+                            ind = "RUF".index(op[0])
+                            ind += 1
+                            self.donumberencoding(ind, 3)
+                            ind = ".2'".index(op[1])
+                            ind += 1
+                            self.donumberencoding(ind, 3)
+        
+                        data = self.encoded.to_bytes(4, byteorder="little")
+                    else:
+                        data = 0
+                        data = data.to_bytes(4, byteorder="little")
 
                 file.write(data)
 
