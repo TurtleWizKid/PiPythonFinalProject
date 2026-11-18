@@ -440,7 +440,8 @@ class SolverBot:
                     highscore = score
                     highvalue = colors[color]
 
-            cube = loadface(highvalue, key, cube)
+            print(highvalue, camcoords[key])
+            cube = loadface(highvalue, camcoords[key], cube)
             return cube
 
     def scancube(self, cube): #Cube is an empty RubiksCube object.
@@ -706,58 +707,7 @@ class SolvingMath:
                         
                     print(f"Answer: {solution}")
                     return solution
-                    '''
-                    print(f"Raw bytes: {solutionbytes}")
-                    self.encoded = int.from_bytes(solutionbytes, byteorder="little")
-                    seq4 = solvedict[num]
-
-                    print(f"Cube arrangement: {num}")
-                    print(f"Encoded: {self.encoded}")
-    
-                    storedseq = self.decodesequence()
-
-                    print(f"First part: {seq4}")
-                    print(f"Second part: {storedseq}")
-
-                    undid = self.encodesequence(storedseq)
-                    print(f"Undone: {undid}")
-                    break
-                    '''
-
-        '''
-        #oldseq = ["R'", 'U.', 'R.', 'U.', 'F.', 'F.', 'R.', 'F.', 'F.']
-        oldseq = ["F."]
-        data = self.encodesequence(oldseq)
-        data = self.encoded.to_bytes(4, byteorder="little")
-
-        testcube = RubiksCube()
-        testcube.solve()
-        testcube.rotateseq(oldseq)
-        encoded = testcube.encodenumber()
-
-        print(f"Actual encoding: {encoded}")
-        print(f"Attempt from generator: {data}")
-
-        with open("testsolution.bin", "rb") as file:
-            file.seek(0)
-            output = file.read(4)
-        print(f"Test bytes: {output}")
-
-        with open("rubikscubesolutions.bin", "rb") as file:
-            file.seek(0)
-            output = file.read(4)
-
-        print(f"File's bytes: {output}")
-        self.encoded = int.from_bytes(output, byteorder="little")
-        print(self.encoded)
-        
-        decoded = self.decodesequence()
-        print(f"Decoded sequence: {decoded}")
-        '''
-
-
-
-
+        raise Exception("No solution found.")
 #---------------------------------------------------------------------------------
 
 if __name__ == "__main__":
