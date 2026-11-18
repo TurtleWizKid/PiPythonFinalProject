@@ -387,6 +387,52 @@ self.cornerarray.append(face)
 
         return self.encoded
 
+class SolverBot:
+    def __init__(self):
+        pass
+
+    def rotatecube(self, seq):
+        pass
+
+    def loadface(self, face, pos, cube): #Loads a face into the cube.
+        assert len(cube.faces) == 24
+        for i in range(24):
+            coord = cube.faces[i]
+            if coord[3] == face and coord[0] == 0: #If it's an empty coord:
+                newcoord = pos.append(face)
+                cube.faces[i] = newcoord
+
+        return cube
+
+    def loadcorner(self, cube): #Loads a corner once rotated.
+        #+1 -2 +1 Yellow. +1 -1 +2 Green. +2 -1 +1 Red.
+        camcoords = {
+            [0, -10]: [1, -2, 1], #These are x, y coordinates.
+            [-10, 10]: [1, -1, 2],
+            [10, 10]: [2, -1, 1]
+        }
+
+        colors = {
+            [1, 0, 0]: "R", #Red
+            [1, 1, 1]: "U", #White
+            [0, 1, 0]: "F", #Green
+            [1, 0.65, 0]: "L", #Orange
+            [1, 1, 0]: "D", #Yellow
+            [0, 0, 1]: "B" #Blue
+        }
+
+        #frame = picam2.capture_array()
+        frame = None
+        for key in camcoords:
+            x = key[1]
+            y = key[0]
+            color = frame[y-2:y+3, x-2:x+3].mean(axis=(0, 1))
+
+            highval = max(list(color)) #The highest value.
+            color = color/highval #Normalizes the array.
+
+
+    def scancube(self, cube): #Cube is an empty RubiksCube object.
 
 
 class SolvingMath:
@@ -561,7 +607,7 @@ class SolvingMath:
             output = 3
         self.encoded = (self.encoded - output)/range
 
-        return output-1
+        return int(output-1)
 
     def encodesequence(self, sequence):
         self.encoded = 0
@@ -683,10 +729,8 @@ class SolvingMath:
 if __name__ == "__main__":
     cube = RubiksCube()
     cube.solve()
-    cube.rotateseq(["F."])
     print(cube)
-    cube.rotateseq(["F'"])
-    print(cube)
+    cube.rotateseq(["R.", "U2", "F'", "F2", "L2"])
 
 
     #F R' U F2 U F U2 R' U 
@@ -696,6 +740,18 @@ if __name__ == "__main__":
     gen = SolvingMath()
     ans = gen.getsolution(cube)
 
+    ans.reverse()
+    newans = []
+    for move in ans:
+        face = move[0]
+        dir = move[1]
+
+        dir = ".2'".index(dir)
+        dir = 2 - dir
+        dir = ".2'"[dir]
+
+        newans.append(face + dir)
+    print(newans)
 
     #ans = cube.changeseq(ans, cube.orientationmatrix)
 
