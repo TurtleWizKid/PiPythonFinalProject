@@ -574,7 +574,9 @@ if __name__ == "__main__":
     file_path.unlink(missing_ok=True)
 
     if go == "D":
-        file_path = Path("./solvedict")
+        file_path = Path('./solvedict/data.mdb')
+        file_path.unlink(missing_ok=True)
+        file_path = Path('./solvedict/lock.mdb')
         file_path.unlink(missing_ok=True)
 
     cores = int(input("How many threads do you want to run on? Recommended: the number your CPU has "))
