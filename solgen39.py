@@ -538,7 +538,7 @@ class ArrangementGenerator:
             with solvedict.begin() as txn:
                 for i in range(ways):
                     key = i.to_bytes(3, byteorder="little")
-                    value = txn.get(i)
+                    value = txn.get(key)
                     if value is not None:
                         data = value.decode("utf-8")
                         data = json.loads(data)
