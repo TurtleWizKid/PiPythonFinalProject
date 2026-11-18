@@ -559,7 +559,8 @@ class ArrangementGenerator:
 
                 file.write(data)
 
-        print(f"{solvedict.stat()["entries"]} arrangements saved.")
+        saved = solvedict.stat()["entries"]
+        print(f"{saved} arrangements saved.")
 #---------------------------------------------------------------------------------
 
 if __name__ == "__main__":
