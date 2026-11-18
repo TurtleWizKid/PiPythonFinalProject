@@ -391,7 +391,8 @@ class SolverBot:
     def __init__(self):
         pass
 
-    def rotatecube(self, seq):
+    def rotatecube(self, move, cube):
+        cube.rotateseq([move])
         pass
 
     def loadface(self, face, pos, cube): #Loads a face into the cube.
@@ -426,14 +427,35 @@ class SolverBot:
         for key in camcoords:
             x = key[1]
             y = key[0]
-            color = frame[y-2:y+3, x-2:x+3].mean(axis=(0, 1))
+            reccolor = frame[y-2:y+3, x-2:x+3].mean(axis=(0, 1))
 
-            highval = max(list(color)) #The highest value.
-            color = color/highval #Normalizes the array.
+            normval = max(list(reccolor)) #The highest value.
+            reccolor = reccolor/normval #Normalizes the array.
 
+            highscore = 0
+            highvalue = None
+            for color in colors.keys():
+                score = math.abs(reccolor - color)
+                if score > highscore:
+                    highscore = score
+                    highvalue = colors[color]
+
+            cube = loadface(highvalue, key, cube)
+            return cube
 
     def scancube(self, cube): #Cube is an empty RubiksCube object.
-
+        for i in range(4):
+            cube = loadcorner(self, cube)
+            rotatecube("F.", cube)
+        rotatecube("U2", cube)
+        for i in range(2):
+            rotatecube("F.", cube)
+            cube = loadcorner(self, cube)
+        rotatecube("R2", cube)
+        for i in range(1): #I don't need the for loop, but I thought it would be more elegant.
+            rotatecube("F.", cube)
+            cube = loadcorner(self, cube)
+        return cube
 
 class SolvingMath:
     def __init__(self):
@@ -532,12 +554,7 @@ class SolvingMath:
                     cube = futur.result()
                     num = cube.encodednum
                     seq = cube.sequence
-
-                    if num == 0 and level > 0:
-                        print(cube)
-                        print(seq)
-                        exit()
-
+                    
                     faces = tuple(map(tuple, cube.faces.tolist()))
 
                     solvedict[num] = seq
@@ -654,10 +671,10 @@ class SolvingMath:
         return output
 
     def getsolution(self, cube):
-        #solvedict = self.bfsgeneratenumbers(cube, 0, 16)
+        solvedict = self.bfsgeneratenumbers(cube, 4, 16)
 
-        num = cube.encodenumber()
-        solvedict = {num: []}
+        #num = cube.encodenumber()
+        #solvedict = {num: []}
         
         with open("rubikscubesolutions.bin", "rb") as file:
             dataof0s = 0
@@ -667,11 +684,28 @@ class SolvingMath:
                 file.seek(num*4)
                 solutionbytes = file.read(4)
     
-                if solutionbytes != dataof0s:
+                if solutionbytes != dataof0s:           
                     self.encoded = int.from_bytes(solutionbytes, byteorder="little")
                     decoded = self.rdecodesequence()
-                    print(f"Answer: {decoded}")
-                    return decoded
+
+                    decoded.reverse()
+                    completion = []
+                    for move in ans:
+                        face = move[0]
+                        dir = move[1]
+                    
+                        dir = ".2'".index(dir)
+                        dir = 2 - dir
+                        dir = ".2'"[dir]
+                    
+                        completion.append(face + dir)
+
+                    solution = solvedict[num]
+                    for move in completion:
+                        solution.append(move)
+                        
+                    print(f"Answer: {solution}")
+                    return solution
                     '''
                     print(f"Raw bytes: {solutionbytes}")
                     self.encoded = int.from_bytes(solutionbytes, byteorder="little")
@@ -739,19 +773,6 @@ if __name__ == "__main__":
     #cube.standardlyorient()
     gen = SolvingMath()
     ans = gen.getsolution(cube)
-
-    ans.reverse()
-    newans = []
-    for move in ans:
-        face = move[0]
-        dir = move[1]
-
-        dir = ".2'".index(dir)
-        dir = 2 - dir
-        dir = ".2'"[dir]
-
-        newans.append(face + dir)
-    print(newans)
 
     #ans = cube.changeseq(ans, cube.orientationmatrix)
 
