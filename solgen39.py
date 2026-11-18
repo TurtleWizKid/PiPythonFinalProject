@@ -6,6 +6,7 @@ import os
 import concurrent.futures
 import sys
 import resource
+import json
 import gc
 import lmdb
 from pathlib import Path
@@ -500,8 +501,8 @@ class ArrangementGenerator:
                     faces = tuple(map(tuple, cube.faces.tolist()))
 
                     with solvedict.begin(write = True) as txn:
-                        bytenum = num.encode("utf-8")
-                        byteseq = seq.encode("utf-8")
+                        bytenum = num.to_bytes(3, byteorder="little")
+                        byteseq = json.dumps(my_list).encode("utf-8")
                         txn.put(bytenum, byteseq)
                         del bytenum
                         del byteseq
@@ -536,9 +537,11 @@ class ArrangementGenerator:
         with open("rubikscubesolutions.bin", "ab") as file:
             with solvedict.begin() as txn:
                 for i in range(ways):
+                    key = i.to_bytes(3, byteorder="little")
                     value = txn.get(i)
                     if value is not None:
                         data = value.decode("utf-8")
+                        data = json.loads(data)
                         self.encoded = 0
                         for op in data:
                             ind = "RUF".index(op[0])
