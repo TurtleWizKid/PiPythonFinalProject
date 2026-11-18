@@ -537,7 +537,6 @@ class ArrangementGenerator:
         with open("rubikscubesolutions.bin", "ab") as file:
             with solvedict.begin() as txn:
                 for i in range(ways):
-                    print(i)
                     key = i.to_bytes(3, byteorder="little")
                     value = txn.get(key)
                     if value is not None:
@@ -557,7 +556,7 @@ class ArrangementGenerator:
                         data = 0
                         data = data.to_bytes(4, byteorder="little")
 
-                file.write(data)
+                    file.write(data)
 
         saved = solvedict.stat()["entries"]
         print(f"{saved} arrangements saved.")
