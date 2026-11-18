@@ -566,12 +566,16 @@ if __name__ == "__main__":
     if sys.implementation.name != 'pypy':
         raise RuntimeError("Please use PyPy to run the program quickly.")
 
-    go = input("Warning: rubikscubesolutions.bin will be deleted!!! Proceed? (Y/N) ")
-    if go != "Y":
+    go = input("Warning: rubikscubesolutions.bin will be deleted!!! Proceed? (Y/D/N) ")
+    if go not in ("Y", "D"):
         exit()
 
     file_path = Path("./rubikscubesolutions.bin")
     file_path.unlink(missing_ok=True)
+
+    if go == "D":
+        file_path = Path("./solvedict")
+        file_path.unlink(missing_ok=True)
 
     cores = int(input("How many threads do you want to run on? Recommended: the number your CPU has "))
     depth = int(input("Enter depth. '5' takes ~50 seconds to run, and '9' is the final goal. "))
