@@ -5,6 +5,8 @@ import copy
 import os
 import concurrent.futures
 import sys
+import matplotlib.pyplot
+#from picamera2 import Picamera2
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
@@ -388,24 +390,29 @@ self.cornerarray.append(face)
         return self.encoded
 
 class SolverBot:
-    def __init__(self):
+    def __init__(self, spinservoGPIO, moveservoGPIO):
+        self.spinservoGPIO = spinservoGPIO
+        self.moveservoGPIO = moveservoGPIO
+
+        self.cube = RubiksCube() #A virtual representation of the cube inside the robot.
+
+        self.camera = Picamera2()
+
+    def rotatecube(self, move):
+        self.cube.rotateseq([move])
         pass
 
-    def rotatecube(self, move, cube):
-        cube.rotateseq([move])
-        pass
-
-    def loadface(self, face, pos, cube): #Loads a face into the cube.
+    def loadface(self, face, pos): #Loads a face into the cube.
+        cube = self.cube
         assert len(cube.faces) == 24
+        
         for i in range(24):
             coord = cube.faces[i]
             if coord[3] == face and coord[0] == 0: #If it's an empty coord:
                 newcoord = pos.append(face)
                 cube.faces[i] = newcoord
 
-        return cube
-
-    def loadcorner(self, cube): #Loads a corner once rotated.
+    def loadcorner(self): #Loads a corner once rotated.
         #+1 -2 +1 Yellow. +1 -1 +2 Green. +2 -1 +1 Red.
         camcoords = {
             [0, -10]: [1, -2, 1], #These are x, y coordinates.
@@ -422,8 +429,9 @@ class SolverBot:
             [0, 0, 1]: "B" #Blue
         }
 
-        #frame = picam2.capture_array()
-        frame = None
+        #frame = self.camera.capture_array()
+        #matplotlib.pyplot.imshow(frame)
+        frame = np.zeros((100, 100, 3), dtype=np.uint8)
         for key in camcoords:
             x = key[1]
             y = key[0]
@@ -441,21 +449,23 @@ class SolverBot:
                     highvalue = colors[color]
 
             print(highvalue, camcoords[key])
-            cube = loadface(highvalue, camcoords[key], cube)
-            return cube
+            self.loadface(highvalue, camcoords[key])
 
     def scancube(self, cube): #Cube is an empty RubiksCube object.
         for i in range(4):
-            cube = loadcorner(self, cube)
-            rotatecube("F.", cube)
-        rotatecube("U2", cube)
+            cube = self.loadcorner()
+            self.rotatecube("F.", cube)
+            
+        self.rotatecube("U2", cube)
         for i in range(2):
-            rotatecube("F.", cube)
-            cube = loadcorner(self, cube)
-        rotatecube("R2", cube)
-        for i in range(1): #I don't need the for loop, but I thought it would be more elegant.
-            rotatecube("F.", cube)
-            cube = loadcorner(self, cube)
+            self.rotatecube("F.", cube)
+            self.loadcorner()
+            
+        self.rotatecube("R2", cube)
+        for i in range(1): #I don't need the for loop here, but I thought it would be more elegant.
+            self.rotatecube("F.", cube)
+            self.loadcorner()
+            
         return cube
 
 class SolvingMath:
