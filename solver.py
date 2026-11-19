@@ -672,8 +672,8 @@ class SolvingMath:
         for move in completion:
             solutionseq.append(move)
             
-        print(f"Answer: {solution}")
-        return solution        
+        print(f"Answer: {solutionseq}")
+        return solutionseq  
 
     def getsolution(self, cube):
         solution = self.bfsgeneratenumbers(cube, 4, 16)
