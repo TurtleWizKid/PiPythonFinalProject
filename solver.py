@@ -501,19 +501,20 @@ class SolvingMath:
         #Therefore, if we only go to 9 moves out of 11, there should be
         #around 81x less arrangements.
 
+        dataof0s = 0
+        dataof0s = dataof0s.to_bytes(4, byteorder="little")
+
         cube.sequence = []
         oldperms = [cube] #Stands for permutations.
 
         starttime = time.perf_counter()
-        solvedict = {}
         storefacelist = []
 
         level = 0
         progress = "0%"
 
         while level < depth:
-            progress = 100*len(solvedict)/targetways
-            progress = f"{progress:.2f}%"
+            progress = "None"
             with ProcessPoolExecutor(max_workers=workers) as e:
                 perms = []
                 futures = []
@@ -551,23 +552,29 @@ class SolvingMath:
 
                 print("Stage 4")
                 oldperms = []
-                for futur in as_completed(futures):
-                    cube = futur.result()
-                    num = cube.encodednum
-                    seq = cube.sequence
-                    
-                    faces = tuple(map(tuple, cube.faces.tolist()))
 
-                    solvedict[num] = seq
-                    storefacelist.add(faces)
-                    oldperms.append(cube)
-
-                    self.showmetrics("C", seq, starttime, len(solvedict), targetways, None, num)
-
-                    del cube
-                    del seq
-                    del num
-                    del faces
+                with open("rubikscubesolutions.bin", "rb") as file:
+                    for futur in as_completed(futures):
+                        cube = futur.result()
+                        num = cube.encodednum
+                        seq = cube.sequence
+                        
+                        faces = tuple(map(tuple, cube.faces.tolist()))
+                        
+                        file.seek(num*4)
+                        solutionbytes = file.read(4)
+                        if solutionbytes != dataof0s: 
+                            return self.completesolution(seq, solutionbytes)
+                        
+                        storefacelist.add(faces)
+                        oldperms.append(cube)
+    
+                        self.showmetrics("C", seq, starttime, 0, targetways, None, num)
+    
+                        del cube
+                        del seq
+                        del num
+                        del faces
                     
             print("Stage 5")
             level += 1
@@ -577,32 +584,7 @@ class SolvingMath:
         timeval = seconds/(3600)
         print(f"Estimated time for all: {timeval:.4f} hours")
 
-        print(f"{len(solvedict)} arrangements generated.")
-
-    
-        solvedict = dict(sorted(solvedict.items()))
-        return solvedict
-        
-        ways = (7*6*5*4*3*2)*3**6
-        with open("rubikscubesolutions.bin", "ab") as file:
-            for i in range(ways):
-                if i in solvedict:
-                    data = solvedict[i]
-                    self.encoded = 0
-                    for op in data:
-                        ind = "RUF".index(op[0])
-                        self.donumberencoding(ind, 3)
-                        ind = ".2'".index(op[1])
-                        self.donumberencoding(ind, 3)
-
-                    data = self.encoded.to_bytes(4, byteorder="big")
-                else:
-                    data = 0
-                    data = data.to_bytes(4, byteorder="big")
-
-                file.write(data)
-
-        print(f"{len(solvedict)} arrangements saved.")
+        raise Exception("No solution found.")
 
     def oldencodesequence(self, data):
         self.encoded = 0
@@ -671,43 +653,39 @@ class SolvingMath:
             output.append(block)
         return output
 
-    def getsolution(self, cube):
-        solvedict = self.bfsgeneratenumbers(cube, 4, 16)
+    def completesolution(self, solutionseq, solutionbytes):         
+        self.encoded = int.from_bytes(solutionbytes, byteorder="little")
+        decoded = self.rdecodesequence()
 
-        #num = cube.encodenumber()
-        #solvedict = {num: []}
+        decoded.reverse()
+        completion = []
+        for move in ans:
+            face = move[0]
+            dir = move[1]
         
-        with open("rubikscubesolutions.bin", "rb") as file:
-            dataof0s = 0
-            dataof0s = dataof0s.to_bytes(4, byteorder="little")
-    
-            for num in solvedict.keys():
-                file.seek(num*4)
-                solutionbytes = file.read(4)
-    
-                if solutionbytes != dataof0s:           
-                    self.encoded = int.from_bytes(solutionbytes, byteorder="little")
-                    decoded = self.rdecodesequence()
+            dir = ".2'".index(dir)
+            dir = 2 - dir
+            dir = ".2'"[dir]
+        
+            completion.append(face + dir)
 
-                    decoded.reverse()
-                    completion = []
-                    for move in ans:
-                        face = move[0]
-                        dir = move[1]
-                    
-                        dir = ".2'".index(dir)
-                        dir = 2 - dir
-                        dir = ".2'"[dir]
-                    
-                        completion.append(face + dir)
+        for move in completion:
+            solutionseq.append(move)
+            
+        print(f"Answer: {solution}")
+        return solution        
 
-                    solution = solvedict[num]
-                    for move in completion:
-                        solution.append(move)
-                        
-                    print(f"Answer: {solution}")
-                    return solution
-        raise Exception("No solution found.")
+    def getsolution(self, cube):
+        solution = self.bfsgeneratenumbers(cube, 4, 16)
+        cube.rotateseq(solution)
+
+        testcube = RubiksCube()
+        testcube.solve()
+
+        if testcube.faces == cube.faces:
+            print("It works!")
+        
+        
 #---------------------------------------------------------------------------------
 
 if __name__ == "__main__":
