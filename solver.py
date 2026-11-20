@@ -444,7 +444,7 @@ class SolverBot:
             highvalue = None
             for color in colors.keys(): #Finds least-squares color.
                 npcolor = np.array(color)
-                score = math.abs(reccolor - npcolor)
+                score = abs(reccolor - npcolor)
                 score = np.sum(score**2)
                 
                 if score > highscore:
