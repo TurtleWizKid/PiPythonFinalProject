@@ -6,6 +6,7 @@ import os
 import concurrent.futures
 import sys
 import matplotlib.pyplot
+import random
 #from picamera2 import Picamera2
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -540,6 +541,7 @@ class SolvingMath:
 
         starttime = time.perf_counter()
         storefacelist = []
+        solutions = {}
 
         level = 0
         progress = "0%"
@@ -547,7 +549,6 @@ class SolvingMath:
         while level < depth:
             progress = "None"
             with ProcessPoolExecutor(max_workers=workers) as e:
-                perms = []
                 futures = []
                 for cube in oldperms:
                     for face in ["R.", "R2", "R'", "U.", "U2", "U'", "F.", "F2", "F'"]:
@@ -556,6 +557,9 @@ class SolvingMath:
 
                 print("Stage 1")
                 perms = [futur.result() for futur in as_completed(futures)]
+                if level == 0:
+                    perms.insert(0, cube)
+
             print("Stage 2")
 
             #Pruning
@@ -595,7 +599,11 @@ class SolvingMath:
                         file.seek(num*4)
                         solutionbytes = file.read(4)
                         if solutionbytes != dataof0s:
-                            return self.completesolution(seq, solutionbytes)
+                            self.encoded = int.from_bytes(solutionbytes, byteorder="little")
+                            decoded = self.rdecodesequence()
+
+                            #return self.completesolution(seq, decoded) #Uncomment for the shortcut solution.
+                            solutions[tuple(decoded)] = seq
                         
                         storefacelist.add(faces)
                         oldperms.append(cube)
@@ -606,6 +614,16 @@ class SolvingMath:
                         del seq
                         del num
                         del faces
+
+            if len(solutions) > 0:
+                shortest = [None]*12
+                for solution in solutions.keys():
+                    if len(solution) < len(shortest):
+                        shortest = solution
+
+                decoded = list(solution)
+                #solutionseq = list(solutions[solution])
+                return self.completesolution(solutions[solution], decoded)
                     
             print("Stage 5")
             level += 1
@@ -645,13 +663,9 @@ class SolvingMath:
         output.reverse()
         return output
 
-    def completesolution(self, solutionseq, solutionbytes):         
-        self.encoded = int.from_bytes(solutionbytes, byteorder="little")
-        decoded = self.rdecodesequence()
-
+    def completesolution(self, solutionseq, decoded):         
         decoded.reverse()
         completion = []
-        print(f"Decoded: {decoded}")
         for move in decoded:
             face = move[0]
             dir = move[1]
@@ -662,7 +676,6 @@ class SolvingMath:
         
             completion.append(face + dir)
 
-        print(f"Solseq: {solutionseq}")
         for move in completion:
             solutionseq.append(move)
             
@@ -670,35 +683,52 @@ class SolvingMath:
         return solutionseq  
 
     def getsolution(self, cube):
-        solution = self.bfsgeneratenumbers(cube, 1, 16)
+        cube.standardlyorient()
+        solution = self.bfsgeneratenumbers(cube, 5, 16)
         cube.rotateseq(solution)
+
+        solution = cube.changeseq(solution, cube.orientationmatrix, 0)
+        print(f"Orientated: {solution}")
 
         testcube = RubiksCube()
         testcube.solve()
 
         if np.array_equal(cube.faces, testcube.faces):
             print("It works!")
+        else:
+            exit()
         
         
 #---------------------------------------------------------------------------------
 
 if __name__ == "__main__":
+    '''
+    for i in range(100):
+        cube = RubiksCube()
+        cube.solve()
+
+        #seq = ["R'", "U.", "F2", "U.", "F.", "U2", "R'", "U.", "R2", "F2", "U2"]
+
+        seq = []
+        for j in range(20):
+            seq.append(random.choice(["R.", "R2", "R'", "U.", "U2", "U'", "F.", "F2", "F'"]))
+        print(seq)
+
+        seq = cube.alignsequence(seq)
+        cube.rotateseq(seq)
+
+        gen = SolvingMath()
+        ans = gen.getsolution(cube)
+    print("It all works!!!")
+    '''
+
     cube = RubiksCube()
     cube.solve()
-    print(cube)
 
-    seq = ["R."]
+    seq = ["R'", "U.", "F2", "U.", "F.", "U2", "R'", "U.", "R2", "F2", "U2"]
+
     seq = cube.alignsequence(seq)
     cube.rotateseq(seq)
 
-
-    #F R' U F2 U F U2 R' U 
-    # , "R'", "U.", "F2", "U.", "F.", "U2", "R'", "U."
-
-    #cube.standardlyorient()
     gen = SolvingMath()
     ans = gen.getsolution(cube)
-
-    #ans = cube.changeseq(ans, cube.orientationmatrix)
-
-    #gen.bfsgeneratenumbers(cube, 4, 16)
