@@ -154,10 +154,13 @@ print(face)
             match rot[0]: #rot[0] is face, rot[1] is what direction it's rotated.
                 case "L":
                     rot = "R" + rot[1]
+                    mat = self.rightmatrix
                 case "D":
                     rot = "U" + rot[1]
+                    mat = self.upmatrix
                 case "B":
                     rot = "F" + rot[1]
+                    mat = self.frontmatrix
                 case __:
                     seqcorrect = False
 
@@ -591,7 +594,7 @@ class SolvingMath:
                         
                         file.seek(num*4)
                         solutionbytes = file.read(4)
-                        if solutionbytes != dataof0s: 
+                        if solutionbytes != dataof0s:
                             return self.completesolution(seq, solutionbytes)
                         
                         storefacelist.add(faces)
@@ -613,72 +616,33 @@ class SolvingMath:
         print(f"Estimated time for all: {timeval:.4f} hours")
 
         raise Exception("No solution found.")
-
-    def oldencodesequence(self, data):
-        self.encoded = 0
-        for op in data:
-            ind = "RUF".index(op[0])
-            self.donumberencoding(ind, 3)
-            ind = ".2'".index(op[1])
-            self.donumberencoding(ind, 3)
-
-        data = self.encoded.to_bytes(4, byteorder="big")
-        return data
-
-    def donumberencoding(self, number, range):
-        self.encoded *= range
-        self.encoded += number
     
     def donumberdecoding(self, range): #Takes one block off.
         output = self.encoded % range
         if output == 0:
             output = 3
+
         self.encoded = (self.encoded - output)/range
 
         return int(output-1)
 
-    def encodesequence(self, sequence):
-        self.encoded = 0
-        for block in sequence:
-            face = block[0]
-            rot = block[1]
-
-            face = "RUF".index(face)
-            rot = ".2'".index(rot)
-
-            self.donumberencoding(face, 3)
-            self.donumberencoding(rot, 3)
-
-        return self.encoded
-
     def rdecodesequence(self):
         output = []
+
         while self.encoded != 0:
             immediate = self.donumberdecoding(3)
             mapped = ".2'"[immediate]
             block = mapped
+
+            if self.encoded == 0:
+                break
 
             immediate = self.donumberdecoding(3)
             mapped = "RUF"[immediate]
             block = mapped + block
-
             output.append(block)
 
         output.reverse()
-        return output
-
-    def decodesequence(self):
-        output = []
-        while self.encoded != 0:
-            immediate = self.donumberdecoding(3)
-            mapped = "RUF"[immediate]
-            block = mapped
-
-            immediate = self.donumberdecoding(3)
-            mapped = ".2'"[immediate]
-            block = block + mapped
-
-            output.append(block)
         return output
 
     def completesolution(self, solutionseq, solutionbytes):         
@@ -687,7 +651,8 @@ class SolvingMath:
 
         decoded.reverse()
         completion = []
-        for move in ans:
+        print(f"Decoded: {decoded}")
+        for move in decoded:
             face = move[0]
             dir = move[1]
         
@@ -697,6 +662,7 @@ class SolvingMath:
         
             completion.append(face + dir)
 
+        print(f"Solseq: {solutionseq}")
         for move in completion:
             solutionseq.append(move)
             
@@ -704,13 +670,13 @@ class SolvingMath:
         return solutionseq  
 
     def getsolution(self, cube):
-        solution = self.bfsgeneratenumbers(cube, 4, 16)
+        solution = self.bfsgeneratenumbers(cube, 1, 16)
         cube.rotateseq(solution)
 
         testcube = RubiksCube()
         testcube.solve()
 
-        if testcube.faces == cube.faces:
+        if np.array_equal(cube.faces, testcube.faces):
             print("It works!")
         
         
@@ -720,7 +686,10 @@ if __name__ == "__main__":
     cube = RubiksCube()
     cube.solve()
     print(cube)
-    cube.rotateseq(["R.", "U2", "F'", "F2", "L2"])
+
+    seq = ["R."]
+    seq = cube.alignsequence(seq)
+    cube.rotateseq(seq)
 
 
     #F R' U F2 U F U2 R' U 
