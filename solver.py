@@ -130,11 +130,11 @@ print(face)
             if np.sign(self.faces[i][ind]) == sgn:
                 self.faces[i][0:3] = self.mmult(self.faces[i][0:3], mat)
 
-    def changeseq(self, sequence, matrix):
+    def changeseq(self, sequence, matrix, start):
         keys = list(self.axes.keys())
         values = list(self.axes.values())
 
-        for i in range(len(sequence)):
+        for i in range(start, len(sequence)):
             rot = sequence[i]
 
             vec = self.axes[rot[0]]
@@ -146,7 +146,7 @@ print(face)
         #rint(f"After sequence change: {sequence}")
         return sequence
 
-    def rotateseq(self, sequence): #Sequence is a list.
+    def alignsequence(self, sequence): #Makes a sequence be in terms of R, U, and F.
         for i in range(len(sequence)):
             rot = sequence[i]
             seqcorrect = True
@@ -160,6 +160,28 @@ print(face)
                     rot = "F" + rot[1]
                 case __:
                     seqcorrect = False
+
+            match rot[1]:
+                case ".": #We rotate pieces counterclockwise, but
+                    rep = 3 #cube rotations are done clockwise.
+                case "2":
+                    rep = 2
+                case "'":
+                    rep = 1
+                case _:
+                    raise Exception(f"Invalid direction: {rot[1]}")
+
+            sequence[i] = rot
+            if seqcorrect: #Sequence correction, because we can't turn the back faces.
+                for j in range(rep):
+                    sequence = self.changeseq(sequence, mat, i+1)
+
+        return sequence
+
+    def rotateseq(self, sequence): #Sequence is a list of R, U, and F.
+        for i in range(len(sequence)):
+            rot = sequence[i]
+            seqcorrect = True
 
             match rot[0]:
                 case "R":
@@ -181,16 +203,9 @@ print(face)
                 case _:
                     raise Exception(f"Invalid direction: {rot[1]}")
 
-            sequence[i] = rot
-            if seqcorrect: #Sequence correction, because we can't turn the back faces.
-                for j in range(rep):
-                    sequence = self.changeseq(sequence, mat)
-
             for j in range(rep):
                 self.rotate(mat, rot[0])
             #rint(f"After rotation {side}{dir}: \n {self.faces}")
-
-
 
     def find2(self, arr): #Finds the 2 or -2 in the vector.
         arr = list(arr)
@@ -396,9 +411,9 @@ class SolverBot:
 
         self.cube = RubiksCube() #A virtual representation of the cube inside the robot.
 
-        self.camera = Picamera2()
+        #self.camera = Picamera2()
 
-    def rotatecube(self, move):
+    def rotatecube(self, move): #Move must be on R, U, or F.
         self.cube.rotateseq([move])
         pass
 
