@@ -560,26 +560,118 @@ class ArrangementGenerator:
 
         saved = solvedict.stat()["entries"]
         print(f"{saved} arrangements saved.")
+
+    def donumberdecoding(self, range): #Takes one block off.
+        output = self.encoded % range
+        if output == 0:
+            output = 3
+
+        self.encoded = (self.encoded - output)/range
+
+        return int(output-1)
+
+    def decodesequence(self):
+        output = []
+
+        while self.encoded != 0:
+            immediate = self.donumberdecoding(3)
+            mapped = "RUF"[immediate]
+            block = mapped
+
+            immediate = self.donumberdecoding(3)
+            mapped = ".2'"[immediate]
+            block += mapped
+            output.append(block)
+
+        return output
+
+    def completeblock(self, mod, range):
+        ways = (7*6*5*4*3*2)*3**6
+        
+        with open("rubikscubesolutions.bin", "rb") as readfile:
+            writepath = f"./rubikscube{mod}"
+            file_path = Path(writepath)
+            file_path.unlink(missing_ok=True) #Deletes the file.
+    
+            with open(writepath, "wb") as writefile:
+                key = mod
+                while key < ways:
+                    readfile.seek(key*4)
+                    value = readfile.read(4)
+                    
+                    self.encoded = int.from_bytes(value, byteorder="little")
+                    if self.encoded == 0:
+                        continue
+                        
+                    sequence = decodesequence()
+                    for face in ["R.", "R2", "R'", "U.", "U2", "U'", "F.", "F2", "F'"]:
+                        sequence.append(face)
+                        cube = RubiksCube()
+                        cube.solve()
+                        cube.rotateseq(sequence)
+                        newkey = cube.encodenumber()
+                        del cube
+
+                        self.encoded = 0
+                        for op in sequence:
+                            ind = "RUF".index(op[0])
+                            ind += 1
+                            self.donumberencoding(ind, 3)
+                            ind = ".2'".index(op[1])
+                            ind += 1
+                            self.donumberencoding(ind, 3)
+                        value = self.encoded.to_bytes(4, byteorder="little")
+                        
+                        writefile.seek(newkey*4)
+                        writefile.write(value)
+
+                        prog = 100*key/ways
+                        print(newkey, sequence, prog)
+    
+    def buildsolutions(self, workers):
+        with ProcessPoolExecutor(max_workers=workers) as e:
+            futures = []
+            for mod in range(workers):
+                futur = e.submit(self.completeblock, (mod, workers))
+                futures.append(futur)
+
+        ways = (7*6*5*4*3*2)*3**6
+        added = 0
+
+        shutil.copy("rubikscubesolutions.bin", "newcubesolutions.bin")
+        with open("newcubesolutions.bin", "rb+") as file:
+            dataof0s = 0
+            dataof0s = 0.to_bytes(4, byteorder="little")
+            for key in range(ways):
+                file.seek(key*4)
+                value = file.read(4)
+                if value != dataof0s:
+                    continue
+
+                mod = key % workers
+                path = f"./rubikscube{mod}"
+
+                with open(path, "rb") as drawfile:
+                    drawfile.seek(key*4)
+                    value = drawfile.read(4)
+
+                    file.write(value)
+                    prog = 100*key/ways
+                    print(value, key, prog)
 #---------------------------------------------------------------------------------
 
 if __name__ == "__main__":
     if sys.implementation.name != 'pypy':
         raise RuntimeError("Please use PyPy to run the program quickly.")
 
-    go = input("Warning: rubikscubesolutions.bin will be deleted!!! Proceed? (Y/D/N) ")
-    if go not in ("Y", "D"):
+    go = input("Warning: newcubesolutions.bin will be deleted!!! Proceed? (Y/N) ")
+    if go not in ("Y"):
         exit()
 
-    file_path = Path("./rubikscubesolutions.bin")
+    file_path = Path("./newcubesolutions.bin")
     file_path.unlink(missing_ok=True)
 
-    if go == "D":
-        file_path = Path('./solvedict/data.mdb')
-        file_path.unlink(missing_ok=True)
-        file_path = Path('./solvedict/lock.mdb')
-        file_path.unlink(missing_ok=True)
-
     cores = int(input("How many threads do you want to run on? Recommended: the number your CPU has "))
-    depth = int(input("Enter depth. '5' takes ~50 seconds to run, and '9' is the final goal. "))
+    #depth = int(input("Enter depth. '5' takes ~50 seconds to run, and '9' is the final goal. "))
     gen = ArrangementGenerator()
-    gen.bfsgeneratenumbers(depth, cores)
+    gen.buildsolutions(cores)
