@@ -413,12 +413,25 @@ class SolverBot:
         self.spinservoGPIO = spinservoGPIO
         self.moveservoGPIO = moveservoGPIO
 
+        currentdir = Path(__file__).resolve().parent
+        cpythondir = currentdir.parent / "CEnv"
+        cpythonfile = cpythondir / "bin" / "python"
+        cameraprog = cpythondir / "snapcamera.py"
+      
+        camera = subprocess.Popen( 
+            [cpythonfile, "-u", cameraprog],
+            stdout = subprocess.PIPE,
+        )
+
+        self.camout = camera.stdout
         self.cube = RubiksCube() #A virtual representation of the cube inside the robot.
 
         #self.camera = Picamera2()
 
     def rotatecube(self, move): #Move must be on R, U, or F.
         self.cube.rotateseq([move])
+
+        time.sleep(1)
         pass
 
     def loadface(self, face, pos): #Loads a face into the cube.
@@ -448,7 +461,8 @@ class SolverBot:
             [0, 0, 1]: "B" #Blue
         }
 
-        #frame = self.camera.capture_array()
+        time.sleep(1)
+        #frame = np.load(self.camout)
         #matplotlib.pyplot.imshow(frame)
         frame = np.zeros((100, 100, 3), dtype=np.uint8)
         for key in camcoords:
@@ -721,14 +735,6 @@ if __name__ == "__main__":
         ans = gen.getsolution(cube)
     print("It all works!!!")
     '''
-    currentdir = Path(__file__).resolve().parent
-    cpythondir = currentdir.parent / "CEnv"
-    cpythonfile = cpythondir / "bin" / "python"
-  
-    camera = subprocess.Popen( 
-      [f"{currentdir
-      
-    )
   
     cube = RubiksCube()
     cube.solve()
