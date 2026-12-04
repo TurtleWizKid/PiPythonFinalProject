@@ -3,8 +3,11 @@ The final project, a Rubik's Cube solver, of Raspberry Pis and Python.
 
 # Building the Robot
 ## Materials
-Set-up Raspberry Pi  3D printed parts             2x2x2 Rubik's Cube     3x neodymium magnet  Large baseplate   Raspberry Pi power supply                             
-Superglue            Pi Camera with ribbon cable  2x ES08MAII servo box  Breadboard           DuPont male-to-male jumper cables
+| | | | |
+| --- | --- | --- | --- |
+Set-up Raspberry Pi | DuPont male-to-male jumper wires | 3D printed parts | Power terminal??????????????/
+Pi Camera with ribbon cable | 2x ES08MAII servo box | Breadboard | Superglue |
+Raspberry Pi power supply | 3x neodymium magnet | Large baseplate | 2x2x2 Rubik's Cube |
 
 ## Initial Build
 1. 3D print all the parts in "Rubik's Cube Solver.stl".
