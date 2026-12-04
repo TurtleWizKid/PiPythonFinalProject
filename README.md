@@ -52,6 +52,6 @@ Superglue            Pi Camera with ribbon cable  2x ES08MAII servo box  Breadbo
    b. The center point of the hand's swing is just to the right of the right corner of the front face of the Rubik's Cube.
 
 ## Running the Program
-8. Power up the servos and Raspberry Pi, and SSH or log in.
-9. Scramble the Rubik's Cube and put it in the holder.
-10. In PyEnv, run ../bin/pypy solver.py. The cube should be solved.
+1. Power up the servos and Raspberry Pi, and SSH or log in.
+2. Scramble the Rubik's Cube.
+3. In PyEnv, run ../bin/pypy solver.py. When prompted, put the cube in the holder. The robot should solve it.
