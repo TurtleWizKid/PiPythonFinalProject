@@ -44,11 +44,11 @@ Raspberry Pi power supply | 3x neodymium magnet | Large baseplate | 2x2x2 Rubik'
    a. The servos should turn to 90 degrees, and a window should appear with a frame taken with the camera.
    
    b. Click the window to close it, and the servos should turn to 0 degrees.
-8. Power off the Pi.
+7. Power off the Pi and the power terminal, and unplug them.
 
 ## Build Completion
 1. Mark any direction on the baseplate out from the main stalk.
-1. Place the Rubik's Cube in the main stalk.
+2. Place the Rubik's Cube in the main stalk.
 
    a. Attach the neodymium magnets to its side.
 
