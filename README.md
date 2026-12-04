@@ -32,9 +32,11 @@ Superglue            Pi Camera with ribbon cable  2x ES08MAII servo box  Breadbo
    a. A new folder should be created inside your current one.
 5. Enter and activate the venv with ```cd PiPythonFinalProject/PyEnv; source ./bin/activate```.
 6. Test and reset what you have built with ```../bin/pypy hardware.py```.
+
    a. The servos should turn to 90 degrees, and a window should appear with a frame taken with the camera.
+   
    b. Click the window to close it, and the servos should turn to 0 degrees.
-7. Power off the Pi.
+8. Power off the Pi.
 
 ## Build Completion
 1. Mark any direction on the baseplate out from the main stalk.
