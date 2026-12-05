@@ -418,12 +418,12 @@ class SolverBot:
         cpythonfile = cpythondir / "bin" / "python"
         cameraprog = cpythondir / "snapcamera.py"
       
-        camera = subprocess.Popen( 
+        self.camera = subprocess.Popen( 
             [cpythonfile, "-u", cameraprog],
             stdout = subprocess.PIPE,
         )
 
-        self.camout = camera.stdout
+        self.camout = self.camera.stdout
         self.cube = RubiksCube() #A virtual representation of the cube inside the robot.
 
         #self.camera = Picamera2()
@@ -501,7 +501,8 @@ class SolverBot:
         for i in range(1): #I don't need the for loop here, but I thought it would be more elegant.
             self.rotatecube("F.", cube)
             self.loadcorner()
-            
+
+        self.camera.terminate() #Stops it taking pictures.
         return cube
 
 class SolvingMath:
