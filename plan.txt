@@ -1,0 +1,14 @@
+1. E-mail w/ new part to print.
+2. Get the parts and code.
+3. Make filestructure and integrate code.
+3. Assemble the robot.
+4. Put the arm in the correct place.
+5. Test the robot.
+  a. Camera scanning.
+  b. Face turning.
+  c. Full solve.
+6. Improve robot (repeat steps 2-5) to a bare minimum.
+7. Document robot.
+8. Make presentation.
+9. Polish robot design.
+10. Document new robot.
