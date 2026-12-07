@@ -7,9 +7,13 @@ import concurrent.futures
 import sys
 import matplotlib.pyplot
 import random
-from picamera2 import Picamera2
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
+
+Hardware = False
+if Hardware:
+    from picamera2 import Picamera2
+    from gpiozero import Servo
 
 class RubiksCube:
     frontmatrix = [ #A CCW rotation of the front face.
@@ -86,10 +90,14 @@ print(face)
             self.matchcorner(corner, code)
 
     def makesolve(self, direction):
-        keys = list(self.axes.keys())
-        ind = keys.index(direction)
+        assert list(self.axes.keys()) == list("RUFLDB")
+        keys = list("RUFLDB")
+        
+        #ind = keys.index(direction)
         #ind = (ind + 3) % 6
-        key = keys[ind]
+        #key = keys[ind]
+        key = direction
+
         coords = self.axes[key]
 
         pos = self.find2(coords)
@@ -262,7 +270,7 @@ print(face)
 
             array = self.rotatecorner(array)
 
-    def completecorner(self):
+    def completecorner(self): #Completes the corner in left-down-back position.
         unsolved = copy.deepcopy(self.cornerbinary)
 
         self.facematches = 0
@@ -299,6 +307,8 @@ self.facematches += 1
             x = self.faces[i]
             if 0 in x:
                 unsolved.append(x[3])
+        assert len(unsolved) == 3
+        assert set(unsolved) == set("LDB")
         #Get the coordinates of each of the colors. Get rotation parity from that
         #array. Based on rotation parity, either have up, right, front, or up, front, right.
 
@@ -358,6 +368,13 @@ if face[3] not in 'LDB':
                 for i in range(3):
                     self.findbackfaces[i] = self.findbackfaces[i][0:3]
                 return np.array(self.findbackfaces, dtype=object)
+        raise Exception("Incomplete corner found")
+        '''
+        print("LDB corner not found, this is likely because it is the incomplete corner. Rotating cube....")
+        assert len(cube.faces) == 24
+        for i in range(24): #Rotates everything CCW through the right axis.
+            cube.faces[i] = self.mmult(cube.faces[i], self.rightmatrix)
+        '''
 
     def standardlyorient(self): #Rotate the cube so the left-down-back corner is at (-1, -1, -1).
         curback = self.findbackcorner()
@@ -366,6 +383,8 @@ if face[3] not in 'LDB':
         self.orientationmatrix = self.mmult(invback, self.backpositions)
         for face in self.faces:
             face[0:3] = self.mmult(face[0:3], self.orientationmatrix)
+        
+        self.orientationmatrix = self.minv(self.orientationmatrix)
 
     def donumberencoding(self, number, range):
         self.encoded *= range
@@ -409,16 +428,79 @@ self.cornerarray.append(face)
         return self.encoded
 
 class SolverBot:
-    def __init__(self, spinservoGPIO, moveservoGPIO):
+    def __init__(self, spinservoGPIO, swingservoGPIO):
+        global Hardware
+
+        self.cube = RubiksCube() #A virtual representation of the cube inside the robot.
+        if not Hardware:
+            return
+
         self.spinservoGPIO = spinservoGPIO
         self.moveservoGPIO = moveservoGPIO
 
-        self.cube = RubiksCube() #A virtual representation of the cube inside the robot.
+        currentdir = Path(__file__).resolve().parent
+        cpythondir = currentdir.parent / "CEnv"
+        cpythonfile = cpythondir / "bin" / "python"
+        cameraprog = cpythondir / "snapcamera.py"
+      
+        self.camera = subprocess.Popen( 
+            [cpythonfile, "-u", cameraprog],
+            stdout = subprocess.PIPE,
+        )
 
-        #self.camera = Picamera2()
+        self.camout = self.camera.stdout
+        self.updateservos(True)
+
+    def updateservos(self, reset=False):
+        if reset:
+            self.swing = -75
+            self.spin = 0
+
+        self.swingservo.angle = self.swing
+        self.spinservo.angle = self.spin
+
+        time.sleep(1)
 
     def rotatecube(self, move): #Move must be on R, U, or F.
+        global Hardware
+        if move[1] == "2":
+            newmove = move[0] + "."
+            self.rotatecube(self, newmove)
+            self.rotatecube(self, newmove)
+            return
+
         self.cube.rotateseq([move])
+
+        if not Hardware:
+            return
+        face = move[0]
+        match move[1]:
+            case ".":
+                rot = 1 #Clockwise
+            case "'":
+                rot = -1
+
+        assert abs(self.swing) == 75
+        assert self.spin % 120 == 0
+        if self.swing == rot*75: #Polarity is wrong
+            self.spin = (self.spin + 60) % 240
+            self.updateservos()
+            self.swing = 0 - rot*75
+            self.updateservos()
+
+        match face:
+            case "R":
+                self.spin = 0
+            case "U":
+                self.spin = 120
+            case "F":
+                self.spin = 240
+            case __:
+                raise Exception("Invalid face in rotatecube for SolverBot")
+        self.updateservos()
+        
+        self.swing = rot*75
+        self.updateservos()
         pass
 
     def loadface(self, face, pos): #Loads a face into the cube.
@@ -432,11 +514,11 @@ class SolverBot:
                 cube.faces[i] = newcoord
 
     def loadcorner(self): #Loads a corner once rotated.
-        #+1 -2 +1 Yellow. +1 -1 +2 Green. +2 -1 +1 Red.
+        #-1 -1 +2 Front. -1 -2 +1 Down. -2 -1 +1 Left.
         camcoords = {
-            [0, -10]: [1, -2, 1], #These are x, y coordinates.
-            [-10, 10]: [1, -1, 2],
-            [10, 10]: [2, -1, 1]
+            [0, 10]: [-1, -1, 2], #These are x, y coordinates.
+            [-10, -10]: [-2, -1, 1],
+            [10, -10]: [-1, -2, 1]
         }
 
         colors = {
@@ -448,9 +530,11 @@ class SolverBot:
             [0, 0, 1]: "B" #Blue
         }
 
-        #frame = self.camera.capture_array()
-        #matplotlib.pyplot.imshow(frame)
-        frame = np.zeros((100, 100, 3), dtype=np.uint8)
+        if Hardware:
+            frame = np.load(self.camout)
+            matplotlib.pyplot.imshow(frame)
+        else:
+            frame = np.zeros((100, 100, 3), dtype=np.uint8)
         for key in camcoords:
             x = key[1]
             y = key[0]
@@ -488,6 +572,7 @@ class SolverBot:
             self.rotatecube("F.", cube)
             self.loadcorner()
             
+        self.camera.terminate() #Stops it taking pictures.
         return cube
 
 class SolvingMath:
@@ -721,18 +806,26 @@ if __name__ == "__main__":
         ans = gen.getsolution(cube)
     print("It all works!!!")
     '''
-    '''
-    cube = RubiksCube()
-    cube.solve()
+    solver = SolverBot()
+    solver.scancube()
+    print("Scan complete.")
 
-    seq = ["R'", "U.", "F2", "U.", "F.", "U2", "R'", "U.", "R2", "F2", "U2"]
-
-    seq = cube.alignsequence(seq)
-    cube.rotateseq(seq)
+    solver.cube.completecorner()
+    solver.cube.standardlyorient()
 
     gen = SolvingMath()
-    ans = gen.getsolution(cube)
-    '''
+    ans = gen.getsolution(solver.cube)
 
-    bot = SolverBot()
-    bot.loadcorner()
+    ans = self.changeseq(ans, self.orientationmatrix, 0)
+    ans = solver.cube.alignsequence(ans)
+    print("Move sequence: {ans}")
+
+    for move in ans:
+        solver.rotatecube(move)
+
+    testcube = RubiksCube()
+    testcube.solve()
+    if np.array_equal(solver.cube.faces, testcube.faces):
+        print("The cube is solved!")
+    else:
+        exit()
