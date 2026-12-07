@@ -3,11 +3,11 @@ The final project, a Rubik's Cube solver, of Raspberry Pis and Python.
 
 # Building the Robot
 ## Materials
-| | | | |
-| --- | --- | --- | --- |
+| | | | | |
+| --- | --- | --- | --- | --- |
 Set-up Raspberry Pi | DuPont male-to-male jumper wires | 3D printed parts | Power terminal??????????????/
-Pi Camera with ribbon cable | 2x ES08MAII servo box | Breadboard | Superglue |
-Raspberry Pi power supply | 3x neodymium magnet | Large baseplate | 2x2x2 Rubik's Cube |
+Pi Camera with ribbon cable | 2x ES08MAII servo box | Breadboard | Superglue | Mouse & keyboard, or SSH
+Raspberry Pi power supply | 3x neodymium magnet | Large baseplate | Duct tape | 2x2x2 Rubik's Cube |
 
 ## Initial Build
 1. 3D print all the parts in "Rubik's Cube Solver.stl".
@@ -53,16 +53,16 @@ Raspberry Pi power supply | 3x neodymium magnet | Large baseplate | 2x2x2 Rubik'
    a. Attach the neodymium magnets to its side.
 
    b. Orient the Rubik's Cube so a flat side on its top (the front face) will face the direction marked on the baseplate.
-3. Screw the longest servo horn to the 3D printed swing arm.
+3. With a small black screw, screw the longest servo horn to the 3D printed swing arm.
 
    a. With a large silver screw, secure the servo horn to the **swing** servo motor at the 3 o'clock position.
-5. Screw the circular servo horn to the large gear.
+5. With a small black screw, screw the circular servo horn to the large gear.
 
    a. With a large silver screw, secure the servo horn to the **spin** servo motor.
    
    b. Mount the spin servo motor to the baseplate so it meshes with the main stalk. Make sure both the motor and the Rubik's Cube are in the correct positions.
-7. Make a loop of duct tape, sticky side out, and attach one side to the main arm.
-8. Mount the main arm to the baseplate so that:
+7. Make a loop of duct tape, sticky side out, and attach one side to the foot of the main arm.
+8. Tape the main arm to the baseplate so that:
 
    a. The swing arm's "hand" runs half the length of the cube deep.
    
