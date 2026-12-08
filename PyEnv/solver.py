@@ -428,11 +428,11 @@ self.cornerarray.append(face)
         return self.encoded
 
 class SolverBot:
-    def __init__(self, spinservoGPIO, swingservoGPIO):
-        global Hardware
-
+    def __init__(self, spinservoGPIO, swingservoGPIO, hardware):
         self.cube = RubiksCube() #A virtual representation of the cube inside the robot.
-        if not Hardware:
+
+        self.hardware = hardware
+        if not hardware:
             return
 
         self.spinservoGPIO = spinservoGPIO
@@ -454,15 +454,14 @@ class SolverBot:
     def updateservos(self, reset=False):
         if reset:
             self.swing = -75
-            self.spin = 0
+            self.spin = 90
 
         self.swingservo.angle = self.swing
-        self.spinservo.angle = self.spin
+        self.spinservo.angle = self.spin/1.5 #Gear ratio.
 
         time.sleep(1)
 
     def rotatecube(self, move): #Move must be on R, U, or F.
-        global Hardware
         if move[1] == "2":
             newmove = move[0] + "."
             self.rotatecube(self, newmove)
@@ -471,7 +470,7 @@ class SolverBot:
 
         self.cube.rotateseq([move])
 
-        if not Hardware:
+        if not self.hardware:
             return
         face = move[0]
         match move[1]:
@@ -530,9 +529,10 @@ class SolverBot:
             [0, 0, 1]: "B" #Blue
         }
 
-        if Hardware:
+        if hardware:
             frame = np.load(self.camout)
             matplotlib.pyplot.imshow(frame)
+            matplotlib.pyplot.show(frame)
         else:
             frame = np.zeros((100, 100, 3), dtype=np.uint8)
         for key in camcoords:
