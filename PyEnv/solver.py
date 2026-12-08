@@ -10,6 +10,8 @@ import random
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
+pythonpath = "/usr/bin/python"
+
 Hardware = False
 if Hardware:
     from picamera2 import Picamera2
@@ -429,6 +431,8 @@ self.cornerarray.append(face)
 
 class SolverBot:
     def __init__(self, spinservoGPIO, swingservoGPIO, hardware):
+	global pythonpath
+
         self.cube = RubiksCube() #A virtual representation of the cube inside the robot.
 
         self.hardware = hardware
@@ -440,11 +444,10 @@ class SolverBot:
 
         currentdir = Path(__file__).resolve().parent
         cpythondir = currentdir.parent / "CEnv"
-        cpythonfile = cpythondir / "bin" / "python"
         cameraprog = cpythondir / "snapcamera.py"
       
         self.camera = subprocess.Popen( 
-            [cpythonfile, "-u", cameraprog],
+            [pythonpath, "-u", cameraprog],
             stdout = subprocess.PIPE,
         )
 
