@@ -5,8 +5,8 @@ The final project, a Rubik's Cube solver, of Raspberry Pis and Python.
 ## Materials
 | | | | | |
 | --- | --- | --- | --- | --- |
-Set-up Raspberry Pi | DuPont male-to-male jumper wires | 3D printed parts | Power terminal??????????????/
-Pi Camera with ribbon cable | 2x ES08MAII servo box | Breadboard | Superglue | Mouse & keyboard, or SSH
+Set-up Raspberry Pi | DuPont jumper wires | 3D printed parts |
+Pi Camera with ribbon cable | 2x ES08MAII servo box | Superglue | Mouse & keyboard, or SSH
 Raspberry Pi power supply | 3x neodymium magnet | Large baseplate | Duct tape | 2x2x2 Rubik's Cube |
 
 ## Initial Build
@@ -23,28 +23,33 @@ Raspberry Pi power supply | 3x neodymium magnet | Large baseplate | Duct tape | 
 6. Get a second servo (the "spin" servo) out of the box.
 
 ## Wiring
-1. Plug a 5V wire from the power terminal to the breadboard's 5V rail.
+1. Connect two jumper wires, one from each servo's 5V slot (red) to the left (plus) side of the USB inserts.
 
-   a. Do the same for ground.
-3. Wire the 5V rail to the servos.
-4. Wire the ground rail to a ground pin on the Raspberry Pi, and to the servos.
-5. Wire the swing servo to pin 17, and the spin servo to pin 27.
-6. Connect the camera to the Raspberry Pi.
-7. Power on the Pi and activate the power terminal.
+   a. Connect jumpers from the servo's ground (brown) to the right side of their USB insert.
+
+   b. Insert the part into the black USB 2.0 terminal on the Raspberry Pi.
+2. Wire the swing servo to BCM pin 18, and the spin servo to BCM pin 19.
+3. Connect the camera to the Raspberry Pi.
+4. Power on the Pi and activate the power terminal.
 
 ## Software Config
 1. Log or SSH in to the Raspberry Pi.
 2. Run ```sudo apt install -y python3-picamera2``` to install the global camera library.
-3. Clone the repo with ```git clone https://github.com/TurtleWizKid/PiPythonFinalProject/```.
+3. Open your Raspberry Pi's config file: ```sudo nano /boot/firmware/config.txt```.
+
+   a. Press the down arrow key to go to the very bottom, then add: ```dtoverlay=pwm-2chan```.
+
+   b. This should allow steadier PWM timing using hardware.
+5. Clone the repo with ```git clone https://github.com/TurtleWizKid/PiPythonFinalProject/```.
 
    a. A new folder should be created inside your current one.
-5. Enter and activate the venv with ```cd PiPythonFinalProject/PyEnv; source ./bin/activate```.
-6. Test and reset what you have built with ```../bin/pypy hardware.py```.
+6. Enter and activate the venv with ```cd PiPythonFinalProject/PyEnv; source ./bin/activate```.
+7. Test and reset what you have built with ```../bin/pypy hardware.py```.
 
    a. The servos should turn to 90 degrees, and a window should appear with a frame taken with the camera.
    
    b. Click the window to close it, and the servos should turn to 0 degrees.
-7. Power off the Pi and the power terminal, and unplug them.
+8. Power off the Pi and the power terminal, and unplug them.
 
 ## Build Completion
 1. Mark any direction on the baseplate out from the main stalk.
