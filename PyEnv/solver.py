@@ -451,8 +451,8 @@ class SolverBot:
 #        self.spinservo = AngularServo(self.spinservoGPIO, min_angle=0, max_angle=150)
 #        self.swingservo = AngularServo(self.swingservoGPIO, min_angle=-7, max_angle=5, min_pulse_width=0.0005, max_pulse_width=0.0025, pin_factory=factory)
 
-        currentdir = Path(__file__).resolve().parent
-        cpythondir = currentdir.parent / "CEnv"
+        self.currentdir = Path(__file__).resolve().parent
+        cpythondir = self.currentdir.parent / "CEnv"
         cameraprog = cpythondir / "snapcamera.py"
       
         self.camera = subprocess.Popen( 
@@ -461,7 +461,6 @@ class SolverBot:
         )
         atexit.register(self.cameracleanup)
 
-        self.camout = self.camera.stdout
         self.updateservos(True)
     def cameracleanup(self):
         if not self.hardware:
@@ -542,6 +541,13 @@ class SolverBot:
                 newcoord = pos.append(face)
                 cube.faces[i] = newcoord
 
+    def loadframe(self): #Returns the most recent image from the picamera.
+        path = self.currentdir / "camera.jpg"
+        frame =  matplotlib.image.imread(path)
+        matplotlib.pyplot.imshow(frame)
+        matplotlib.pyplot.show()
+        return frame
+
     def loadcorner(self): #Loads a corner once rotated.
         #-1 -1 +2 Front. -1 -2 +1 Down. -2 -1 +1 Left.
         camcoords = {
@@ -560,9 +566,7 @@ class SolverBot:
         }
 
         if self.hardware:
-            frame = np.load(self.camout)
-            matplotlib.pyplot.imshow(frame)
-            matplotlib.pyplot.show(frame)
+            frame = self.loadframe()
         else:
             frame = np.zeros((100, 100, 3), dtype=np.uint8)
         for key in camcoords:
