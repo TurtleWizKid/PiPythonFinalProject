@@ -5,10 +5,11 @@ from time import sleep
 from picamera2 import Picamera2
 
 cam = Picamera2()
+config = picam2.create_still_configuration()
+cam.start(show_preview = False)
 
+maindir = Path(__file__).resolve().parent.parent
+targetimg = maindir / "PyEnv" / "camera.jpg"
 while True:
-    sys.stdout.buffer.flush()
     sleep(1)
-    frame = cam.capture_array()
-
-    np.save(sys.stdout.buffer, frame)
+    cam.switch_mode_and_capture_file(config, targetimg)
