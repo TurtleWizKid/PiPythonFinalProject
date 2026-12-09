@@ -7,15 +7,11 @@ import concurrent.futures
 import sys
 import matplotlib.pyplot
 import random
+import atexit
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
 pythonpath = "/usr/bin/python"
-
-Hardware = False
-if Hardware:
-    from picamera2 import Picamera2
-    from gpiozero import Servo
 
 class RubiksCube:
     frontmatrix = [ #A CCW rotation of the front face.
@@ -431,16 +427,29 @@ self.cornerarray.append(face)
 
 class SolverBot:
     def __init__(self, spinservoGPIO, swingservoGPIO, hardware):
-	global pythonpath
+        global pythonpath
 
         self.cube = RubiksCube() #A virtual representation of the cube inside the robot.
 
         self.hardware = hardware
-        if not hardware:
+        if not self.hardware:
             return
+#        from gpiozero import AngularServo
+#        from gpiozero.pins.pigpio import PiGPIOFactory
+        from rpi_hardware_pwm import HardwarePWM
 
-        self.spinservoGPIO = spinservoGPIO
-        self.moveservoGPIO = moveservoGPIO
+#        factory = PiGPIOFactory()
+
+#        self.spinservoGPIO = spinservoGPIO
+#        self.swingservoGPIO = swingservoGPIO
+
+        self.spinservo = HardwarePWM(pwm_channel=0, hz=50, chip=0)
+        self.swingservo = HardwarePWM(pwm_channel=1, hz=50, chip=0)
+        self.spinservo.start(7.5)
+        self.swingservo.start(7.5)
+
+#        self.spinservo = AngularServo(self.spinservoGPIO, min_angle=0, max_angle=150)
+#        self.swingservo = AngularServo(self.swingservoGPIO, min_angle=-7, max_angle=5, min_pulse_width=0.0005, max_pulse_width=0.0025, pin_factory=factory)
 
         currentdir = Path(__file__).resolve().parent
         cpythondir = currentdir.parent / "CEnv"
@@ -450,25 +459,42 @@ class SolverBot:
             [pythonpath, "-u", cameraprog],
             stdout = subprocess.PIPE,
         )
+        atexit.register(self.cameracleanup)
 
         self.camout = self.camera.stdout
         self.updateservos(True)
+    def cameracleanup(self):
+        if not self.hardware:
+            return
+
+        self.swingservo.stop()
+        self.spinservo.stop()
+        self.camera.terminate()
+
+    def servoangleset(self, servo, angle, minangle=-75, maxangle=75, minpulse=600, maxpulse=2400):
+        assert (angle >= minangle and angle <= maxangle)
+
+        sentpulse = minpulse + (angle - minangle)*(maxpulse-minpulse)/(maxangle-minangle)
+        cycle = (sentpulse/20000)*100
+        servo.change_duty_cycle(cycle)
 
     def updateservos(self, reset=False):
         if reset:
             self.swing = -75
-            self.spin = 90
+            self.spin = 0
 
-        self.swingservo.angle = self.swing
-        self.spinservo.angle = self.spin/1.5 #Gear ratio.
+        self.servoangleset(self.swingservo, self.swing)
+
+        gearratio = 240/150 #3:2
+        self.servoangleset(self.spinservo, (self.spin/gearratio - 75))
 
         time.sleep(1)
 
     def rotatecube(self, move): #Move must be on R, U, or F.
         if move[1] == "2":
             newmove = move[0] + "."
-            self.rotatecube(self, newmove)
-            self.rotatecube(self, newmove)
+            self.rotatecube(newmove)
+            self.rotatecube(newmove)
             return
 
         self.cube.rotateseq([move])
@@ -506,6 +532,7 @@ class SolverBot:
         pass
 
     def loadface(self, face, pos): #Loads a face into the cube.
+        pos = list(pos)
         cube = self.cube
         assert len(cube.faces) == 24
         
@@ -518,21 +545,21 @@ class SolverBot:
     def loadcorner(self): #Loads a corner once rotated.
         #-1 -1 +2 Front. -1 -2 +1 Down. -2 -1 +1 Left.
         camcoords = {
-            [0, 10]: [-1, -1, 2], #These are x, y coordinates.
-            [-10, -10]: [-2, -1, 1],
-            [10, -10]: [-1, -2, 1]
+            (0, 10): (-1, -1, 2), #These are x, y coordinates.
+            (-10, -10): (-2, -1, 1),
+            (10, -10): (-1, -2, 1)
         }
 
         colors = {
-            [1, 0, 0]: "R", #Red
-            [1, 1, 1]: "U", #White
-            [0, 1, 0]: "F", #Green
-            [1, 0.65, 0]: "L", #Orange
-            [1, 1, 0]: "D", #Yellow
-            [0, 0, 1]: "B" #Blue
+            (1, 0, 0): "R", #Red
+            (1, 1, 1): "U", #White
+            (0, 1, 0): "F", #Green
+            (1, 0.65, 0): "L", #Orange
+            (1, 1, 0): "D", #Yellow
+            (0, 0, 1): "B" #Blue
         }
 
-        if hardware:
+        if self.hardware:
             frame = np.load(self.camout)
             matplotlib.pyplot.imshow(frame)
             matplotlib.pyplot.show(frame)
@@ -560,9 +587,9 @@ class SolverBot:
             print(highvalue, camcoords[key])
             self.loadface(highvalue, camcoords[key])
 
-    def scancube(self, cube): #Cube is an empty RubiksCube object.
+    def scancube(self):
         for i in range(4):
-            cube = self.loadcorner()
+            self.loadcorner()
             self.rotatecube("F.", cube)
             
         self.rotatecube("U2", cube)
@@ -576,7 +603,6 @@ class SolverBot:
             self.loadcorner()
             
         self.camera.terminate() #Stops it taking pictures.
-        return cube
 
 class SolvingMath:
     def __init__(self):
