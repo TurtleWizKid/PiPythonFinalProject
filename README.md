@@ -7,7 +7,7 @@ The final project, a Rubik's Cube solver, of Raspberry Pis and Python.
 | --- | --- | --- | --- | --- |
 Set-up Raspberry Pi | DuPont jumper wires | 3D printed parts |
 Pi Camera with ribbon cable | 2x ES08MAII servo box | Superglue | Mouse & keyboard, or SSH
-Raspberry Pi power supply | 3x neodymium magnet | Large baseplate | Duct tape | 2x2x2 Rubik's Cube |
+Raspberry Pi power supply | Large baseplate | Duct tape | 2x2x2 Rubik's Cube |
 
 ## Initial Build
 1. 3D print all the parts in "Rubik's Cube Solver.stl".
@@ -55,17 +55,19 @@ Raspberry Pi power supply | 3x neodymium magnet | Large baseplate | Duct tape | 
 1. Mark any direction on the baseplate out from the main stalk.
 2. Place the Rubik's Cube in the main stalk.
 
-   a. Attach the neodymium magnets to its side.
+   a. Orient the Rubik's Cube so a flat side on its top (the front face) will face the direction marked on the baseplate.
+3. Use the large silver screws from now on.
+4. Screw the longest servo horn to the 3D printed swing arm.
 
-   b. Orient the Rubik's Cube so a flat side on its top (the front face) will face the direction marked on the baseplate.
-3. With a small black screw, screw the longest servo horn to the 3D printed swing arm.
+   a. Screw the servo horn to the **swing** servo motor at the 3 o'clock position.
+5. Screw the circular servo horn to the large gear.
+   a. Note that four holes in the servo horn are one distance from the center, and four holes are another distance.
 
-   a. With a large silver screw, secure the servo horn to the **swing** servo motor at the 3 o'clock position.
-5. With a small black screw, screw the circular servo horn to the large gear.
+   b. Screw through two of the farther holes, opposite from each other.
 
-   a. With a large silver screw, secure the servo horn to the **spin** servo motor.
+   c. Screw the servo horn to the **spin** servo motor.
    
-   b. Mount the spin servo motor to the baseplate so it meshes with the main stalk. Make sure both the motor and the Rubik's Cube are in the correct positions.
+   d. Mount the spin servo motor to the baseplate so it meshes with the main stalk. Make sure both the motor and the Rubik's Cube are in the correct positions.
 7. Make a loop of duct tape, sticky side out, and attach one side to the foot of the main arm.
 8. Tape the main arm to the baseplate so that:
 
