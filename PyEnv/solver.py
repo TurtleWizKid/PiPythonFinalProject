@@ -541,19 +541,22 @@ class SolverBot:
                 newcoord = pos.append(face)
                 cube.faces[i] = newcoord
 
-    def loadframe(self): #Returns the most recent image from the picamera.
+    def loadframe(self, preview=False): #Returns the most recent image from the picamera.
         path = self.currentdir / "camera.jpg"
         frame =  matplotlib.image.imread(path)
-        matplotlib.pyplot.imshow(frame)
-        matplotlib.pyplot.show()
+
+        if preview:
+            matplotlib.pyplot.imshow(frame)
+            matplotlib.pyplot.show()
+        
         return frame
 
     def loadcorner(self): #Loads a corner once rotated.
         #-1 -1 +2 Front. -1 -2 +1 Down. -2 -1 +1 Left.
         camcoords = {
-            (0, 10): (-1, -1, 2), #These are x, y coordinates.
-            (-10, -10): (-2, -1, 1),
-            (10, -10): (-1, -2, 1)
+            (1500, 1000): (-1, -1, 2), #These are x, y coordinates.
+            (1700, 1500): (-2, -1, 1),
+            (1400, 1300): (-1, -2, 1)
         }
 
         colors = {
@@ -566,30 +569,41 @@ class SolverBot:
         }
 
         if self.hardware:
-            frame = self.loadframe()
+            frame = self.loadframe(True)
+            print(frame.shape)
         else:
             frame = np.zeros((100, 100, 3), dtype=np.uint8)
         for key in camcoords:
             x = key[1]
             y = key[0]
-            reccolor = frame[y-2:y+3, x-2:x+3].mean(axis=(0, 1))
+            reccolor = frame[y-2:y+3, x-2:x+3].mean(axis=(0, 1))/255
+            print(reccolor)
+            
 
-            normval = max(list(reccolor)) #The highest value.
-            reccolor = reccolor/normval #Normalizes the array.
+            h, s, v = colorsys.rgb_to_hsv(reccolor[0], reccolor[1], reccolor[2])
+            rechue = h
+            #normval = max(list(reccolor)) #The highest value.
+            #reccolor = reccolor/normval #Normalizes the array.
 
             highscore = 0
             highvalue = None
-            for color in colors.keys(): #Finds least-squares color.
+            for hue in colors.keys(): #Finds least-squares color.
+                if rechue < hue:
+                    colorkey = hue
+                    break
+
+'''
                 npcolor = np.array(color)
                 score = abs(reccolor - npcolor)
-                score = np.sum(score**2)
+                score = np.sum(score)
                 
                 if score > highscore:
                     highscore = score
                     highvalue = colors[color]
-
-            print(highvalue, camcoords[key])
-            self.loadface(highvalue, camcoords[key])
+'''
+            print(colorkey, key)
+            #self.loadface(highvalue, camcoords[key])
+        return
 
     def scancube(self):
         for i in range(4):
@@ -603,7 +617,7 @@ class SolverBot:
             
         self.rotatecube("R2", cube)
         for i in range(1): #I don't need the for loop here, but I thought it would be more elegant.
-            self.rotatecube("F.", cube)
+            self.rotatecube("F'", cube)
             self.loadcorner()
             
         self.camera.terminate() #Stops it taking pictures.
