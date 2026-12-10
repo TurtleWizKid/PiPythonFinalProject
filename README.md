@@ -78,4 +78,9 @@ Raspberry Pi power supply | Large baseplate | Duct tape | 2x2x2 Rubik's Cube |
 ## Running the Program
 1. Power up the servos and Raspberry Pi, and SSH or log in.
 2. Scramble the Rubik's Cube.
-3. In PyEnv, run ../bin/pypy solver.py. When prompted, put the cube in the holder. The robot should solve it.
+3. In PyEnv, run ../bin/pypy solver.py.
+
+   a. When prompted, put the cube in the holder. The robot should solve it.
+
+# Attribution
+The plus-shaped axle is from Blue_Leader_ on Thingiverse. All other parts and code were made by me.
