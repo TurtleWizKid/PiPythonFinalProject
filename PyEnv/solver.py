@@ -603,7 +603,7 @@ class SolverBot:
             
         self.rotatecube("R2", cube)
         for i in range(1): #I don't need the for loop here, but I thought it would be more elegant.
-            self.rotatecube("F.", cube)
+            self.rotatecube("F'", cube)
             self.loadcorner()
             
         self.camera.terminate() #Stops it taking pictures.
