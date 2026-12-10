@@ -7,21 +7,22 @@ The final project, a Rubik's Cube solver, of Raspberry Pis and Python.
 | --- | --- | --- | --- | --- |
 Set-up Raspberry Pi | DuPont jumper wires | 3D printed parts |
 Pi Camera with ribbon cable | 2x ES08MAII servo box | Superglue | Mouse & keyboard, or SSH
-Raspberry Pi power supply | Large baseplate | Duct tape | 2x2x2 Rubik's Cube |
+Raspberry Pi power supply | Large baseplate | Double-sided mounting tape (e.g. Gorilla) | 2x2x2 Rubik's Cube |
 
 ## Initial Build
 1. 3D print all the parts in "Rubik's Cube Solver.stl".
 
    a. Remove supports.
    
-   b. Glue the cylinder to the bottom of the main stalk.
+   b. Superglue the plus-shaped axle to the bottom of the main stalk.
    
-   c. Glue the six-legged table to the middle of the baseplate.
+   c. Use mounting tape to attach the six-legged table to the baseplate.
 3. Using two **small black** screws in a servo box, screw the "swing" servo into the main arm, cord up.
 4. Using two **large metal** screws in a servo box, screw on the diagonals the Pi Camera into the main arm.
 5. Insert the main stalk through the six-legged table so the gear rests just above.
 6. Get a second servo (the "spin" servo) out of the box.
 
+   a. Screw it into its holder using two **small black** screws.
 ## Wiring
 1. Connect two jumper wires, one from each servo's 5V slot (red) to the left (plus) side of the USB inserts.
 
@@ -53,25 +54,33 @@ Raspberry Pi power supply | Large baseplate | Duct tape | 2x2x2 Rubik's Cube |
 
 ## Build Completion
 1. Mark any direction on the baseplate out from the main stalk.
-2. Place the Rubik's Cube in the main stalk.
+2. Cut 3 squares of mounting tape, each 3/4 by 3/4 inch.
 
-   a. Orient the Rubik's Cube so a flat side on its top (the front face) will face the direction marked on the baseplate.
-3. Use the large silver screws from now on.
-4. Screw the longest servo horn to the 3D printed swing arm.
+   a. Attach each to the cube holder, with their corners touching the middle.
+
+   b. After the squares are attached, dab their exposed sides with oil to decrease stickiness.
+3. Place the Rubik's Cube in the main stalk.
+
+   a. Confirm it can be pulled out, and doesn't take the mounting tape with it.
+
+   b. Orient the Rubik's Cube so a flat side on its top (the front face) will face the direction marked on the baseplate.
+
+   c. Do not leave the cube in the holder for more than an hour at a time.
+5. Use the large silver screws from now on.
+6. Screw the longest servo horn to the 3D printed swing arm.
 
    a. Screw the servo horn to the **swing** servo motor at the 3 o'clock position.
-5. Screw the circular servo horn to the large gear.
+7. Screw the circular servo horn to the large gear.
    a. Note that four holes in the servo horn are one distance from the center, and four holes are another distance.
 
    b. Screw through two of the farther holes, opposite from each other.
 
    c. Screw the servo horn to the **spin** servo motor.
    
-   d. Mount the spin servo motor to the baseplate so it meshes with the main stalk. Make sure both the motor and the Rubik's Cube are in the correct positions.
-7. Make a loop of duct tape, sticky side out, and attach one side to the foot of the main arm.
+   d. Tape the spin servo motor to the baseplate so it meshes with the main stalk. Make sure both the motor and the Rubik's Cube are in the correct positions.
 8. Tape the main arm to the baseplate so that:
 
-   a. The swing arm's "hand" runs half the length of the cube deep.
+   a. The swing arm's "hand" runs one cubelet deep.
    
    b. The center point of the hand's swing is just to the right of the right corner of the front face of the Rubik's Cube.
 
