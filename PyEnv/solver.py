@@ -9,6 +9,7 @@ import matplotlib.pyplot
 import random
 import atexit
 import colorsys
+from skimage.color import rgb2lab
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 

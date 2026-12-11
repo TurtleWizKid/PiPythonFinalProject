@@ -9,11 +9,7 @@ print("Warning: Make sure the Rubik's Cube is not in the solver.")
 bot = SolverBot(13, 12, True)
 print("Robot registered.")
 
-sleep(1)
+sleep(2)
 
 #bot.swing = 0
-for i in range(240):
-    bot.spin = i
-    bot.updateservos()
-
-#bot.loadcorner()
+bot.loadcorner()
