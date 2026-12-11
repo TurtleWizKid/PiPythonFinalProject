@@ -560,37 +560,34 @@ class SolverBot:
 
     def findcolor (self, reccolor, calib):
         colors = {
-            0: "R", #Red
-            360: "R", #Also red
-            -1: "U", #White
-            120: "F", #Green
-            39: "L", #Orange
-            60: "D", #Yellow
-            240: "B" #Blue
+            (255, 0, 0): "R", #Red
+            #(255, 0, 0): "R", #Also red
+            (255, 255, 255): "U", #White
+            (0, 255, 0): "F", #Green
+            (255, 165, 0): "L", #Orange
+            (255, 255, 0): "D", #Yellow
+            (0, 0, 255): "B" #Blue
         }
+        print("Uncalibrated: ", reccolor)
 
         #Color calibration
         assert len(reccolor) == 3
-        print("Uncalibrated: ", reccolor)
-        h, s, v = colorsys.rgb_to_hsv(reccolor[0], reccolor[1], reccolor[2])
-        print("Uncalibrated: ", h, s, v)
-
         for i in range(3):
             reccolor[i] = 0.5*reccolor[i]/calib[i]
-        print(reccolor)
-
-        h, s, v = colorsys.rgb_to_hsv(reccolor[0], reccolor[1], reccolor[2])
-        print(h*360, s, v)
-        rechue = h*360
-            
-        if s < 0.1:
-            print("White")
-            return "U"
+        
+        print("Unconverted: ", reccolor)
+        reclab = rgb_to_lab(rgb)
+        reclab[0] = 0 #Lightness doesn't matter
 
         bestscore = 10000000
         colorkey = None
         for hue in colors.keys():
-            score = abs(rechue - hue)
+            labhue = rgb_to_lab(hue)
+            labhue[0] = 0
+            
+            score = 0 #Euclidean distance between colors in A and B (w/o square root.)
+            for i in range(3):
+                score += (reclab[i] - labhue[i])**2
                 
             if score < bestscore:
                 bestscore = score
