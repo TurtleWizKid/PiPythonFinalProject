@@ -889,8 +889,8 @@ class SolvingMath:
 #---------------------------------------------------------------------------------
 
 if __name__ == "__main__": #If solver.py is being run by itself, not imported:
-    solver = SolverBot() #Define the solving robot.
-    solver.scancube() #Rotate motors to register what the cube looks like.
+    solver = SolverBot() #Define the solving robot. It contains a virtual cube that mirrors the physical one in the robot.
+    solver.scancube() #Rotate motors to register what the cube looks like with the camera. The virtual cube gets rotated as the physical one does.
     print("Scan complete.")
 
     solver.cube.completecorner() #The robot can't see the bottom corner of the cube. Predict that.
@@ -919,7 +919,7 @@ if __name__ == "__main__": #If solver.py is being run by itself, not imported:
 
     testcube = RubiksCube() #Create a virtual cube to test.
     testcube.solve() #Make all its faces solved. This does not find the sequence to solve it.
-    if np.array_equal(solver.cube.faces, testcube.faces): #If the solver's cube and the test cube have the same arrangement.
+    if np.array_equal(solver.cube.faces, testcube.faces): #If the solver's virtual cube and the test cube have the same arrangement.
         print("The cube is solved!")
     else:
         exit() #It didn't work....
