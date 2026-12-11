@@ -886,49 +886,40 @@ class SolvingMath:
         else:
             exit()
         
-        
 #---------------------------------------------------------------------------------
 
-if __name__ == "__main__":
-    '''
-    for i in range(100):
-        cube = RubiksCube()
-        cube.solve()
-
-        #seq = ["R'", "U.", "F2", "U.", "F.", "U2", "R'", "U.", "R2", "F2", "U2"]
-
-        seq = []
-        for j in range(20):
-            seq.append(random.choice(["R.", "R2", "R'", "U.", "U2", "U'", "F.", "F2", "F'"]))
-        print(seq)
-
-        seq = cube.alignsequence(seq)
-        cube.rotateseq(seq)
-
-        gen = SolvingMath()
-        ans = gen.getsolution(cube)
-    print("It all works!!!")
-    '''
-    solver = SolverBot()
-    solver.scancube()
+if __name__ == "__main__": #If solver.py is being run by itself, not imported:
+    solver = SolverBot() #Define the solving robot.
+    solver.scancube() #Rotate motors to register what the cube looks like.
     print("Scan complete.")
 
-    solver.cube.completecorner()
-    solver.cube.standardlyorient()
+    solver.cube.completecorner() #The robot can't see the bottom corner of the cube. Predict that.
+    solver.cube.standardlyorient() #Each cube can be rotated 24 ways. This rotates it so that the blue-orange-yellow corner is always at the bottom.
 
-    gen = SolvingMath()
-    ans = gen.getsolution(solver.cube)
+    gen = SolvingMath() #Helps to find the solution.
+    ans = gen.getsolution(solver.cube) 
+    #The above finds the solution for the standardly-oriented cube.
+    #It does this by going through some starting moves for the solution,
+    #and checks if any lead to an arrangement the cube already has seen.
+    #Many arrangements are stored in rubikscubesolutions.bin, along with
+    #the sequence that led to them.
 
-    ans = self.changeseq(ans, self.orientationmatrix, 0)
-    ans = solver.cube.alignsequence(ans)
+    #Once a sequence is found, from the input cube to a cube in rubikscubesolutions.bin, 
+    #and from there to the solved state, the robot finds all starting sequences of the same
+    #length, picking the one with the shortest ending sequence.
+
+    #It then joins the starting and ending sequences to get from the input to solved.
+
+    ans = self.changeseq(ans, self.orientationmatrix, 0) #Transform the input sequence to use the scanned cube's orientation.
+    ans = solver.cube.alignsequence(ans) #We can only turn the "right", "up", and "front" faces, so modify the other rotations.
     print("Move sequence: {ans}")
 
     for move in ans:
-        solver.rotatecube(move)
+        solver.rotatecube(move) #Make the solver robot find the solution.
 
-    testcube = RubiksCube()
-    testcube.solve()
-    if np.array_equal(solver.cube.faces, testcube.faces):
+    testcube = RubiksCube() #Create a virtual cube to test.
+    testcube.solve() #Make all its faces solved. This does not find the sequence to solve it.
+    if np.array_equal(solver.cube.faces, testcube.faces): #If the solver's cube and the test cube have the same arrangement.
         print("The cube is solved!")
     else:
-        exit()
+        exit() #It didn't work....
