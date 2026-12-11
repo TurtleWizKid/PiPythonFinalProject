@@ -129,3 +129,5 @@ Raspberry Pi power supply | Electrical tape | Large baseplate | 2x2x2 Rubik's br
 # Attribution
 Plus-shaped axle: Blue_Leader_ on Thingiverse, https://www.thingiverse.com/thing:3918107
 Gear shapes: stlgears.com.
+
+RGB to CIELAB conversion code: bikz05, https://gist.github.com/bikz05/6fd21c812ef6ebac66e1
