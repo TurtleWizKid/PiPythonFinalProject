@@ -13,13 +13,15 @@ Pi Camera with ribbon cable | 1x ES08MAII servo box (~~2x~~) | Superglue | Mouse
 Raspberry Pi power supply | Electrical tape | Large baseplate | 2x2x2 Rubik's brand cube |
 
 ## Initial Build
-1. 3D print all the parts in "Rubik's Cube Solver.stl".
+1. 3D print all the parts in "Rubik's Cube Solver.stl". Use white filament for at least the main stalk.
 
    a. Remove supports.
    
    b. Superglue the plus-shaped axle to the bottom of the main stalk.
+
+   c. Glue it as close to the center as you can.
    
-2. Inspect the edge of the six-legged table, and find the two legs that slightly protrude from the top disc.
+3. Inspect the edge of the six-legged table, and find the two legs that slightly protrude from the top disc.
 
    a. Superglue the table to the baseplate, so that those legs face a large buildable area.
 
@@ -28,8 +30,10 @@ Raspberry Pi power supply | Electrical tape | Large baseplate | 2x2x2 Rubik's br
    c. Place the stand holder over the hockey stick-shaped piece and superglue it down.
 ~~3. Using two **small black** screws in a servo box, screw the "swing" servo into the main stand, cord up.~~
 4. Using two **large metal** screws in a servo box, screw on the diagonals the Pi Camera into the main stand.
-5. Insert the main stalk through the six-legged table so the gear rests just above.
-6. Get a second servo (the "spin" servo) out of the box.
+5. Place the main stand in its holder.
+6. Insert the main stalk through the six-legged table so the gear rests just above.
+7. Get a second servo (the "spin" servo) out of the box.
+   a. Screw the spin servo motor into its housing using two **small black** screws.
 
 ## Wiring
 1. Connect ~~two~~ <ins>one</ins> jumper wire, one from each servo's 5V slot (red) to the left (plus) side of the USB inserts.
@@ -39,13 +43,17 @@ Raspberry Pi power supply | Electrical tape | Large baseplate | 2x2x2 Rubik's br
    b. Slot the insert into a black USB 2.0 terminal on the Raspberry Pi.
 2. Wire the ~~swing servo to BCM pin 18, and~~ the spin servo to BCM pin 19.
 3. <ins>Wire an RGB LED to:
+
    a. Red -> GPIO 16
+   
    b. Green -> GPIO 20
+   
    c. Blue -> GPIO 21
+   
    d. Anode or Cathode -> 3.3V or GND respectively. </ins>
-4. Tape the LED to the main stand, just above the camera.
-5. Connect the camera to the Raspberry Pi.
-6. Power on the Pi and activate the power terminal.
+5. Tape the LED to the main stand, just above the camera.
+6. Connect the camera to the Raspberry Pi.
+7. Power on the Pi and activate the power terminal.
 
 ## Software Config
 1. Log or SSH in to the Raspberry Pi.
@@ -79,30 +87,46 @@ Raspberry Pi power supply | Electrical tape | Large baseplate | 2x2x2 Rubik's br
    b. Orient the Rubik's Cube so a flat side on its top (the front face) faces a direction. That direction should be parallel with the hockey stick.
 
    c. Do not leave the cube in the holder for more than an hour at a time.
-5. Use the large silver screws from now on.
-~~6. Screw the longest servo horn to the 3D printed swing arm.~~
+3. Use the large silver screws from now on.
+~~4. Screw the longest servo horn to the 3D printed swing arm.~~
 
    ~~a. Screw the servo horn to the **swing** servo motor at the 3 o'clock position.~~
-6. Screw the circular servo horn to the large gear.
+4. Screw the circular servo horn to the large gear.
+
    a. Note that four holes in the servo horn are one distance from the center, and four holes are another distance.
 
    b. Screw through two of the farther holes, opposite from each other.
 
    c. Screw the servo horn to the **spin** servo motor.
-   
-   d. Tape the spin servo motor to the baseplate, against the hockey stick, so it meshes with the main stalk. Make sure both the motor and the Rubik's Cube are in the correct positions.
-7. Tape the main stand to the baseplate so that:
+5. Place the servo against the hockey stick, between the main stand and the six-legged table.
 
-   a. The swing arm's "hand" runs one cubelet deep.
-   
-   b. The center point of the hand's swing is just to the right of the right corner of the front face of the Rubik's Cube.
+   a. The gear should be towards the table.
+
+6. Cut a rubber band, and superglue a short length to the hockey-stick-side of the servo housing.
+
+   a. Superglue the other end to a leg of the table the hockey stick goes around.
+
+   b. The servo should be pulled towards the six-legged table, so the gears always mesh.
+
+   c. Make sure the Rubik's Cube and the servos are at the zero rotation.
 
 ## Running the Program
 1. Power up the servos and Raspberry Pi, and SSH or log in.
 2. Scramble the Rubik's Cube.
 3. In PyEnv, run ../bin/pypy solver.py.
 
-   a. When prompted, put the cube in the holder. The robot should solve it.
+   a. When prompted, put the cube in the holder.
+4. When the RGBLED lights up, turn the front of the cube:
+
+   a. Red: CCW 90°
+   
+   b. Green: CW 90°
+   
+   c. Blue: 180°
+   
+   d. You have 3 seconds to perform each move.
+5. The cube should be solved!
 
 # Attribution
-The plus-shaped axle is from Blue_Leader_ on Thingiverse. Unfortunately, I've lost the original webpages for the gear and servo holder designs, but they are not mine.
+Plus-shaped axle: Blue_Leader_ on Thingiverse. 
+Gear shapes: stlgears.com.
