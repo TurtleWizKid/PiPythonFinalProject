@@ -8,6 +8,7 @@ import sys
 import matplotlib.pyplot
 import random
 import atexit
+import colorsys
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
@@ -437,11 +438,16 @@ class SolverBot:
 #        from gpiozero import AngularServo
 #        from gpiozero.pins.pigpio import PiGPIOFactory
         from rpi_hardware_pwm import HardwarePWM
+        from gpiozero import RGBLED
 
 #        factory = PiGPIOFactory()
 
 #        self.spinservoGPIO = spinservoGPIO
 #        self.swingservoGPIO = swingservoGPIO
+
+        self.led = RGBLED(red=16, green=20, blue=21)
+        print(self.led)
+        self.led.color = (0.25, 0.1, 0.1) #Flash for the camera
 
         self.spinservo = HardwarePWM(pwm_channel=0, hz=50, chip=0)
         self.swingservo = HardwarePWM(pwm_channel=1, hz=50, chip=0)
@@ -480,14 +486,15 @@ class SolverBot:
     def updateservos(self, reset=False):
         if reset:
             self.swing = -75
+
             self.spin = 0
 
         self.servoangleset(self.swingservo, self.swing)
 
-        gearratio = 240/150 #3:2
-        self.servoangleset(self.spinservo, (self.spin/gearratio - 75))
+        gearratio = 240/120 #2:1
+        self.servoangleset(self.spinservo, (self.spin/gearratio - 60))
 
-        time.sleep(1)
+        time.sleep(0.01)
 
     def rotatecube(self, move): #Move must be on R, U, or F.
         if move[1] == "2":
@@ -551,57 +558,75 @@ class SolverBot:
         
         return frame
 
+    def findcolor (self, reccolor, calib):
+        colors = {
+            0: "R", #Red
+            360: "R", #Also red
+            -1: "U", #White
+            120: "F", #Green
+            39: "L", #Orange
+            60: "D", #Yellow
+            240: "B" #Blue
+        }
+
+        #Color calibration
+        assert len(reccolor) == 3
+        print("Uncalibrated: ", reccolor)
+        h, s, v = colorsys.rgb_to_hsv(reccolor[0], reccolor[1], reccolor[2])
+        print("Uncalibrated: ", h, s, v)
+
+        for i in range(3):
+            reccolor[i] = 0.5*reccolor[i]/calib[i]
+        print(reccolor)
+
+        h, s, v = colorsys.rgb_to_hsv(reccolor[0], reccolor[1], reccolor[2])
+        print(h*360, s, v)
+        rechue = h*360
+            
+        if s < 0.1:
+            print("White")
+            return "U"
+
+        bestscore = 10000000
+        colorkey = None
+        for hue in colors.keys():
+            score = abs(rechue - hue)
+                
+            if score < bestscore:
+                bestscore = score
+                colorkey = hue
+
+        print(colorkey)
+        return colors[colorkey]
+
     def loadcorner(self): #Loads a corner once rotated.
         #-1 -1 +2 Front. -1 -2 +1 Down. -2 -1 +1 Left.
         camcoords = {
-            (1500, 1000): (-1, -1, 2), #These are x, y coordinates.
-            (1700, 1500): (-2, -1, 1),
-            (1400, 1300): (-1, -2, 1)
+            (1000, 900): (-1, -1, 2), #These are x, y coordinates.
+            (800, 1300): (-2, -1, 1),
+            (1300, 1500): (-1, -2, 1)
         }
 
-        colors = {
-            (1, 0, 0): "R", #Red
-            (1, 1, 1): "U", #White
-            (0, 1, 0): "F", #Green
-            (1, 0.65, 0): "L", #Orange
-            (1, 1, 0): "D", #Yellow
-            (0, 0, 1): "B" #Blue
-        }
 
         if self.hardware:
             frame = self.loadframe(True)
-            print(frame.shape)
         else:
             frame = np.zeros((100, 100, 3), dtype=np.uint8)
+
+        x = 1000
+        y = 2100
+        calib = frame[y-2:y+3, x-2:x+3].mean(axis=(0, 1))/255
+        print(f"White: {calib}")
+        if 0 in calib:
+            print("Error: Calibration white does not have enough of each color")
+            exit()
+
         for key in camcoords:
-            x = key[1]
-            y = key[0]
+            x = key[0]
+            y = key[1]
             reccolor = frame[y-2:y+3, x-2:x+3].mean(axis=(0, 1))/255
-            print(reccolor)
-            
 
-            h, s, v = colorsys.rgb_to_hsv(reccolor[0], reccolor[1], reccolor[2])
-            rechue = h
-            #normval = max(list(reccolor)) #The highest value.
-            #reccolor = reccolor/normval #Normalizes the array.
-
-            highscore = 0
-            highvalue = None
-            for hue in colors.keys(): #Finds least-squares color.
-                if rechue < hue:
-                    colorkey = hue
-                    break
-
-'''
-                npcolor = np.array(color)
-                score = abs(reccolor - npcolor)
-                score = np.sum(score)
-                
-                if score > highscore:
-                    highscore = score
-                    highvalue = colors[color]
-'''
-            print(colorkey, key)
+            color = self.findcolor(reccolor, calib)
             #self.loadface(highvalue, camcoords[key])
         return
 

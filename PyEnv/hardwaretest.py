@@ -11,10 +11,9 @@ print("Robot registered.")
 
 sleep(1)
 
-#bot.swing = 75
-#bot.updateservos()
+#bot.swing = 0
+for i in range(240):
+    bot.spin = i
+    bot.updateservos()
 
-#sleep(3)
-#bot.swing = -75
-#bot.updateservos()
-bot.loadcorner()
+#bot.loadcorner()
