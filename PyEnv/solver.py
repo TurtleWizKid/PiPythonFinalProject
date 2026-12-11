@@ -9,7 +9,6 @@ import matplotlib.pyplot
 import random
 import atexit
 import colorsys
-from skimage.color import rgb2lab
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
@@ -559,6 +558,40 @@ class SolverBot:
         
         return frame
 
+    def roott(self, t):
+        if (t > 0.008856):
+            return np.power(t, 1/3.0);
+        else:
+            return 7.787 * t + 16 / 116.0;
+
+    def rgbtolab(self, rgb):
+        #This code is from bikz05: https://gist.github.com/bikz05/6fd21c812ef6ebac66e1
+        
+        #Conversion Matrix
+        matrix = [[0.412453, 0.357580, 0.180423],
+                  [0.212671, 0.715160, 0.072169],
+                  [0.019334, 0.119193, 0.950227]]
+        
+        # RGB values lie between 0 to 1.0
+        rgb = [1.0, 0, 0] # RGB
+        
+        cie = np.dot(matrix, rgb);
+        
+        cie[0] = cie[0] /0.950456;
+        cie[2] = cie[2] /1.088754; 
+        
+        # Calculate the L
+        L = 116 * np.power(cie[1], 1/3.0) - 16.0 if cie[1] > 0.008856 else 903.3 * cie[1];
+        
+        # Calculate the a 
+        a = 500*(self.roott(cie[0]) - self.roott(cie[1]));
+        
+        # Calculate the b
+        b = 200*(self.roott(cie[1]) - self.roott(cie[2]));
+        
+        #  Values lie between -128 < b <= 127, -128 < a <= 127, 0 <= L <= 100 
+        Lab = [b , a, L]; 
+
     def findcolor (self, reccolor, calib):
         colors = {
             (255, 0, 0): "R", #Red
@@ -577,13 +610,13 @@ class SolverBot:
             reccolor[i] = 0.5*reccolor[i]/calib[i]
         
         print("Unconverted: ", reccolor)
-        reclab = rgb_to_lab(rgb)
+        reclab = self.rgbtolab(rgb)
         reclab[0] = 0 #Lightness doesn't matter
 
         bestscore = 10000000
         colorkey = None
         for hue in colors.keys():
-            labhue = rgb_to_lab(hue)
+            labhue = self.rgbtolab(hue)
             labhue[0] = 0
             
             score = 0 #Euclidean distance between colors in A and B (w/o square root.)
