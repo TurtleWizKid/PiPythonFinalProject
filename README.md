@@ -1,8 +1,7 @@
-# PiPythonFinalProject
-The final project, a Rubik's Cube solver, of Raspberry Pis and Python.
+# Rubik's Cube Solver
+This is a robot that instructs and assists the user with solving a 2x2 Rubik's Cube. It uses one servo to turn the cube and a camera to scan it, while the turning of the faces is done by the user.
 
 # Building the Robot
-
 Note: The "swing" servo assembly does not work to turn the cube, so the user must turn it themselves. Build directions for the swing servo are ~~crossed out~~, so you can ignore them, while the new directions are <ins>underlined</ins>, which you should follow.
 
 ## Materials
@@ -128,5 +127,5 @@ Raspberry Pi power supply | Electrical tape | Large baseplate | 2x2x2 Rubik's br
 5. The cube should be solved!
 
 # Attribution
-Plus-shaped axle: Blue_Leader_ on Thingiverse. 
+Plus-shaped axle: Blue_Leader_ on Thingiverse, https://www.thingiverse.com/thing:3918107
 Gear shapes: stlgears.com.
