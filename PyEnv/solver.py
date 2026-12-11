@@ -572,9 +572,9 @@ class SolverBot:
                   [0.212671, 0.715160, 0.072169],
                   [0.019334, 0.119193, 0.950227]]
         
-        # RGB values lie between 0 to 1.0
-        rgb = [1.0, 0, 0] # RGB
-        
+        # RGB values lie between 0 to 1.  
+        for channel in rgb:
+            assert channel <= 1
         cie = np.dot(matrix, rgb);
         
         cie[0] = cie[0] /0.950456;
@@ -590,7 +590,7 @@ class SolverBot:
         b = 200*(self.roott(cie[1]) - self.roott(cie[2]));
         
         #  Values lie between -128 < b <= 127, -128 < a <= 127, 0 <= L <= 100 
-        Lab = [b , a, L]; 
+        return [L, a, b]
 
     def findcolor (self, reccolor, calib):
         colors = {
@@ -607,7 +607,7 @@ class SolverBot:
         #Color calibration
         assert len(reccolor) == 3
         for i in range(3):
-            reccolor[i] = 0.5*reccolor[i]/calib[i]
+            reccolor[i] = 0.9*reccolor[i]/calib[i]
         
         print("Unconverted: ", reccolor)
         reclab = self.rgbtolab(rgb)
