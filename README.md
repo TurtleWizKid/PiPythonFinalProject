@@ -1,6 +1,8 @@
 # Rubik's Cube Solver
 This is a robot that instructs and assists the user with solving a 2x2 Rubik's Cube. It uses one servo to turn the cube and a camera to scan it, while the turning of the faces is done by the user.
 
+The code that does the huge majority of the solving is solver.py, in PyEnv. See the lines at the bottom of that file for a general explanation of how it works.
+
 # Building the Robot
 Note: The "swing" servo assembly does not work to turn the cube, so the user must turn it themselves. Build directions for the swing servo are ~~crossed out~~, so you can ignore them, while the new directions are <ins>underlined</ins>, which you should follow.
 
